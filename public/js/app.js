@@ -333,7 +333,7 @@ function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUr
   if (sheetTitle) sheetTitle.textContent = title;
   if (sheetContent) sheetContent.innerHTML = html;
   if (desktopDetail) {
-    desktopDetail.innerHTML = `<h3 style="margin-top:0;">${esc(title)}</h3>${html}`;
+    desktopDetail.innerHTML = `<h3>${esc(title)}</h3>${html}`;
   }
   if (window.innerWidth < 1024 && state.sheetSnap === 'peek') {
     setSheetSnap('half');
@@ -356,7 +356,7 @@ function selectHotspot(idx, { panMap = true, openHalf = false } = {}) {
   if (sheetTitle) sheetTitle.textContent = h.name;
   if (sheetContent) sheetContent.innerHTML = detailHtml;
   if (desktopDetail) {
-    desktopDetail.innerHTML = `<h3 style="margin-top:0;">${esc(h.name)}</h3>${detailHtml}`;
+    desktopDetail.innerHTML = `<h3>${esc(h.name)}</h3>${detailHtml}`;
   }
 
   document.querySelectorAll('.mini-spot-btn').forEach((btn) => {

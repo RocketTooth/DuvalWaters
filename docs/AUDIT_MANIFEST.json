@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "updatedAt": "2026-12-14",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -50,7 +50,7 @@
     ]
   },
   "activeApiRoutes": [
-    { "method": "GET", "path": "/api/health", "purpose": "Service status, v1.4.0 metadata, dataset record counts, and in-memory cache telemetry" },
+    { "method": "GET", "path": "/api/health", "purpose": "Service status, v1.4.1 metadata, dataset record counts, and in-memory cache telemetry" },
     { "method": "GET", "path": "/api/bootstrap", "purpose": "All 6 core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 resident + non-resident permits, NOAA/USGS/NDBC seeds, bonus datasets)" },
     { "method": "GET", "path": "/api/fish-guide", "purpose": "Offline-cacheable 2026 NE Florida FWC Fish & Size Guide" },
     { "method": "GET", "path": "/api/permits", "purpose": "Offline-cacheable 2026 Florida Resident & Non-Resident Fishing Permits" },
@@ -171,7 +171,7 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.4",
+    "cacheName": "duvalwaters-offline-v1.4.1",
     "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",
     "precachedFiles": [
       "/",
@@ -182,7 +182,10 @@
       "/vendor/leaflet/leaflet.css",
       "/vendor/leaflet/leaflet.js",
       "/vendor/leaflet/images/marker-icon.png",
+      "/vendor/leaflet/images/marker-icon-2x.png",
       "/vendor/leaflet/images/marker-shadow.png",
+      "/vendor/leaflet/images/layers.png",
+      "/vendor/leaflet/images/layers-2x.png",
       "/assets/brand/duvalwaters-logo.jpg",
       "/assets/brand/duvalwaters-icon-192.png",
       "/assets/brand/duvalwaters-icon-512.png",

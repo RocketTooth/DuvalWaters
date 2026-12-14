@@ -48,7 +48,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     app: 'DuvalWaters',
-    version: '1.4.0',
+    version: '1.4.1',
     counts: {
       hotspots: seed.hotspots.length,
       ramps: seed.ramps.length,
@@ -182,7 +182,7 @@ app.use((_err, _req, res, _next) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`DuvalWaters v1.4 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
+  console.log(`DuvalWaters v1.4.1 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
 });
 
 function gracefulShutdown(signal) {

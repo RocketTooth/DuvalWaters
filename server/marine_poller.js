@@ -7,7 +7,9 @@
  * - In-flight Promise deduplication to prevent thundering-herd upstream fetches
  */
 
-const USER_AGENT = 'DuvalWaters-App/1.4 (https://duvalwaters.local; contact: admin@duvalwaters.local)';
+const APP_URL = process.env.APP_PUBLIC_URL || 'https://duvalwaters.app';
+const APP_EMAIL = process.env.APP_CONTACT_EMAIL || 'support@duvalwaters.app';
+const USER_AGENT = `DuvalWaters-App/1.4.1 (${APP_URL}; contact: ${APP_EMAIL})`;
 const FETCH_TIMEOUT_MS = 15000;
 const TTL_1_MIN = 60 * 1000;
 const TTL_15_MIN = 15 * 60 * 1000;

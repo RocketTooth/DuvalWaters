@@ -81,10 +81,20 @@ async function main() {
     await fs.rm(zipPath, { force: true });
 
     if (process.platform === 'win32') {
+      const escapedStage = stageProject.replace(/'/g, "''");
+      const escapedZip = zipPath.replace(/'/g, "''");
       const psScript = [
         "$ProgressPreference = 'SilentlyContinue'",
+        'Add-Type -AssemblyName System.IO.Compression',
         'Add-Type -AssemblyName System.IO.Compression.FileSystem',
-        `[System.IO.Compression.ZipFile]::CreateFromDirectory('${stageProject.replace(/'/g, "''")}', '${zipPath.replace(/'/g, "''")}')`,
+        `$base = (Resolve-Path -LiteralPath '${escapedStage}').Path`,
+        `$zip = [System.IO.Compression.ZipFile]::Open('${escapedZip}', [System.IO.Compression.ZipArchiveMode]::Create)`,
+        'try {',
+        '  Get-ChildItem -LiteralPath $base -Recurse -File | ForEach-Object {',
+        '    $rel = $_.FullName.Substring($base.Length + 1).Replace([char]92, [char]47)',
+        '    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null',
+        '  }',
+        '} finally { $zip.Dispose() }',
       ].join('; ');
       execFileSync(
         'powershell.exe',

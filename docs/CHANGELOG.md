@@ -2,6 +2,13 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.4.1] — 2026-12-14
+### Polish & Cross-Platform Release Hygiene
+- Replaced hardcoded `.local` `USER_AGENT` in `server/marine_poller.js` with env-backed `APP_PUBLIC_URL` and `APP_CONTACT_EMAIL` (documented in `.env.example`).
+- Added Retina/layers Leaflet icons (`marker-icon-2x.png`, `layers.png`, `layers-2x.png`) to `OFFLINE_ASSETS` in `public/sw.js` and bumped `CACHE_NAME` to `duvalwaters-offline-v1.4.1`.
+- Updated `server/export_audit.js` on Windows to write POSIX forward-slash ZIP entry names via `System.IO.Compression.ZipFileExtensions` for clean Linux/macOS extraction.
+- Added `<meta name="mobile-web-app-capable" content="yes" />` in `public/index.html` and replaced inline `style="margin-top:0;"` on desktop detail headings in `public/js/app.js` with `.desktop-detail h3` in `public/css/styles.css`.
+
 ## [1.4.0] — 2026-12-14
 ### Security, Offline PWA & Reliability Hardening (6-Specialist Audit Fixes)
 - **Self-Hosted Leaflet 1.9.4 & Strict Self-Only Script CSP:**

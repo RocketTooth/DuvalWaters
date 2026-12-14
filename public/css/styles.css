@@ -1280,6 +1280,11 @@ html[data-theme="sunlight"] .seg-btn.active {
     padding: 12px;
   }
 
+  .desktop-detail h3,
+  .selected-detail-box h3 {
+    margin-top: 0;
+  }
+
   .view {
     padding: 22px 24px 36px;
   }
