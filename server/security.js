@@ -74,6 +74,9 @@ export function applySecurityMiddleware(app, { port }) {
       .map((s) => s.trim())
       .filter(Boolean)
   );
+  if (process.env.RENDER_EXTERNAL_URL) {
+    allowedOrigins.add(process.env.RENDER_EXTERNAL_URL.trim());
+  }
   allowedOrigins.add(`http://localhost:${port}`);
   allowedOrigins.add(`http://127.0.0.1:${port}`);
 

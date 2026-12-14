@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: duvalwaters
+    runtime: node
+    plan: free
+    region: virginia
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_CONTACT_EMAIL
+        value: support@duvalwaters.app

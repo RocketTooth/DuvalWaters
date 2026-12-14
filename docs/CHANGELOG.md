@@ -8,6 +8,7 @@ All notable changes to the DuvalWaters Mobile-First Angler GIS application are d
 - Added Retina/layers Leaflet icons (`marker-icon-2x.png`, `layers.png`, `layers-2x.png`) to `OFFLINE_ASSETS` in `public/sw.js` and bumped `CACHE_NAME` to `duvalwaters-offline-v1.4.1`.
 - Updated `server/export_audit.js` on Windows to write POSIX forward-slash ZIP entry names via `System.IO.Compression.ZipFileExtensions` for clean Linux/macOS extraction.
 - Added `<meta name="mobile-web-app-capable" content="yes" />` in `public/index.html` and replaced inline `style="margin-top:0;"` on desktop detail headings in `public/js/app.js` with `.desktop-detail h3` in `public/css/styles.css`.
+- Added `render.yaml` Blueprint (`virginia` region, `/api/health` health check, auto-deploy on `main`) and automatic `RENDER_EXTERNAL_URL` CORS / User-Agent wiring for zero-config Render deployment.
 
 ## [1.4.0] — 2026-12-14
 ### Security, Offline PWA & Reliability Hardening (6-Specialist Audit Fixes)
