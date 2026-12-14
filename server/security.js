@@ -16,7 +16,7 @@ export const CSP_DIRECTIVES = {
     "'self'",
     'data:',
     'blob:',
-    'https://*.basemaps.cartocdn.com',
+    'https://server.arcgisonline.com',
     'https://*.tile.openstreetmap.org',
   ],
   connectSrc: ["'self'"],
@@ -31,7 +31,7 @@ export const CSP_DIRECTIVES = {
 export const CSP_ALLOWLIST_HOSTS = [
   'fonts.googleapis.com',
   'fonts.gstatic.com',
-  '*.basemaps.cartocdn.com',
+  'server.arcgisonline.com',
   '*.tile.openstreetmap.org',
 ];
 

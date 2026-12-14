@@ -44,6 +44,7 @@ const LAYER_CONFIG = [
 const state = {
   map: null,
   baseTileLayer: null,
+  refTileLayer: null,
   userLocationMarker: null,
   layers: {},
   layersMounted: false,
@@ -135,26 +136,56 @@ function updateBasemapTiles() {
   if (state.baseTileLayer) {
     state.baseTileLayer.off('tileerror');
     state.map.removeLayer(state.baseTileLayer);
+    state.baseTileLayer = null;
   }
-  const tileUrl = state.sunlight
-    ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+  if (state.refTileLayer) {
+    state.map.removeLayer(state.refTileLayer);
+    state.refTileLayer = null;
+  }
 
-  state.baseTileLayer = L.tileLayer(tileUrl, {
-    attribution: '&copy; OpenStreetMap &copy; CARTO | DuvalWaters GIS',
-    maxZoom: 18,
-  });
-
-  state.baseTileLayer.on('tileerror', () => {
+  const onTileError = () => {
     const now = Date.now();
     if (now - state.lastTileErrorAt > 15000) {
       state.lastTileErrorAt = now;
       showMapToast('Map tiles unavailable offline — hotspot cards, Fish Guide & Permits remain available.', 5000);
     }
-  });
+  };
 
-  state.baseTileLayer.addTo(state.map);
-  state.baseTileLayer.bringToBack();
+  if (state.sunlight) {
+    state.baseTileLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri | DuvalWaters GIS',
+        maxZoom: 18,
+      }
+    );
+    state.baseTileLayer.on('tileerror', onTileError);
+    state.baseTileLayer.addTo(state.map);
+    state.baseTileLayer.bringToBack();
+  } else {
+    state.baseTileLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri | DuvalWaters GIS',
+        maxNativeZoom: 16,
+        maxZoom: 18,
+      }
+    );
+    state.refTileLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: '',
+        maxNativeZoom: 16,
+        maxZoom: 18,
+        opacity: 0.9,
+      }
+    );
+    state.baseTileLayer.on('tileerror', onTileError);
+    state.baseTileLayer.addTo(state.map);
+    state.refTileLayer.addTo(state.map);
+    state.refTileLayer.bringToBack();
+    state.baseTileLayer.bringToBack();
+  }
 }
 
 function initThemeToggle() {

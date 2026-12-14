@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "updatedAt": "2026-12-14",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -152,7 +152,7 @@
     "cspAllowlistHosts": [
       "fonts.googleapis.com",
       "fonts.gstatic.com",
-      "*.basemaps.cartocdn.com",
+      "server.arcgisonline.com",
       "*.tile.openstreetmap.org"
     ],
     "cspDirectives": {
@@ -160,7 +160,7 @@
       "scriptSrc": ["'self'"],
       "styleSrc": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       "fontSrc": ["'self'", "https://fonts.gstatic.com"],
-      "imgSrc": ["'self'", "data:", "blob:", "https://*.basemaps.cartocdn.com", "https://*.tile.openstreetmap.org"],
+      "imgSrc": ["'self'", "data:", "blob:", "https://server.arcgisonline.com", "https://*.tile.openstreetmap.org"],
       "connectSrc": ["'self'"],
       "manifestSrc": ["'self'"],
       "workerSrc": ["'self'"],
@@ -171,7 +171,7 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.4.1",
+    "cacheName": "duvalwaters-offline-v1.4.2",
     "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",
     "precachedFiles": [
       "/",
@@ -206,7 +206,7 @@
     "desktopMapFloatingControls": ["GPS", "Duval"],
     "focusPreservingLayerControls": true,
     "sunlightModeToggle": true,
-    "sunlightModeBasemapSwap": "CARTO Dark Matter <-> CARTO Voyager",
+    "sunlightModeBasemapSwap": "Esri Dark Gray Canvas <-> Esri World Street Map",
     "desktopSplitScreenBreakpointPx": 1024
   },
   "exportAuditCommand": "npm run export-audit",

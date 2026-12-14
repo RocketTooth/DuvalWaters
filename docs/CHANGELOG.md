@@ -2,6 +2,11 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.4.2] — 2026-12-14
+### Zero-Key Basemap Fix
+- Replaced CARTO basemap tiles (`*.basemaps.cartocdn.com`, which began serving "API KEY REQUIRED" tiles) with 100% zero-key Esri ArcGIS tiles: **World Dark Gray Base + Reference** in Dark Mode and **World Street Map** in Sunlight Mode (`public/js/app.js`).
+- Updated Helmet CSP `img-src` in `server/security.js` to allow `https://server.arcgisonline.com` and bumped SW cache to `duvalwaters-offline-v1.4.2`.
+
 ## [1.4.1] — 2026-12-14
 ### Polish & Cross-Platform Release Hygiene
 - Replaced hardcoded `.local` `USER_AGENT` in `server/marine_poller.js` with env-backed `APP_PUBLIC_URL` and `APP_CONTACT_EMAIL` (documented in `.env.example`).
