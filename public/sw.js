@@ -4,7 +4,7 @@
  * 2026 FWC Fish Guide & Florida Permits JSON so anglers can verify size/bag
  * limits and permits without cell reception in Sisters Creek or offshore.
  */
-const CACHE_NAME = 'duvalwaters-offline-v1.4.2';
+const CACHE_NAME = 'duvalwaters-offline-v1.5';
 
 const OFFLINE_ASSETS = [
   '/',

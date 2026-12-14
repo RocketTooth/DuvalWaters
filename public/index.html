@@ -47,6 +47,16 @@
         <span id="offline-pill" class="status-pill hidden" role="status" aria-live="polite">OFFLINE • 2026 GUIDES READY</span>
         <button
           type="button"
+          id="header-launch-index"
+          class="launch-index-pill launch-loading"
+          title="Swell & Launch Index — tap for marine conditions and tide details"
+          aria-live="polite"
+        >
+          <span class="launch-dot" aria-hidden="true"></span>
+          <span id="header-launch-text">Checking...</span>
+        </button>
+        <button
+          type="button"
           id="sunlight-toggle"
           class="sunlight-btn"
           aria-pressed="false"
@@ -175,6 +185,12 @@
               <span id="marine-updated" class="mono-muted">Updating...</span>
             </div>
 
+            <!-- Swell & Launch Index Bar -->
+            <div class="launch-index-banner" aria-live="polite">
+              <span id="tides-launch-pill" class="launch-badge launch-loading">CHECKING LAUNCH INDEX</span>
+              <p id="tides-launch-reason" class="launch-reason">Analyzing NWS AMZ452 advisories, Mayport wind &amp; Buoy 41117 swell...</p>
+            </div>
+
             <div id="nws-advisory-banner" class="advisory-banner advisory-loading">
               <strong>NWS AMZ452:</strong> Checking active coastal marine advisories...
             </div>
@@ -202,6 +218,17 @@
               </article>
             </div>
           </section>
+
+          <!-- Best 3-Hour Bite Window Today Card -->
+          <article id="bite-window-card" class="card bite-window-card" aria-live="polite">
+            <div class="card-top-row">
+              <span class="pill pill-amber">BEST 3-HOUR BITE WINDOW TODAY</span>
+              <span id="bite-window-status" class="mono-badge">CALCULATING</span>
+            </div>
+            <h3 id="bite-window-time" class="bite-window-time">Computing peak tidal current window...</h3>
+            <p id="bite-window-summary">Combining NOAA Mayport high/low tides, USGS St. Johns backflow, water temp, barometer &amp; Buoy 41117 swell.</p>
+            <div id="bite-window-tactic" class="spot-tip">Waiting for live NOAA &amp; marine conditions telemetry...</div>
+          </article>
 
           <!-- USGS Backflow + Tide Lag Chain -->
           <div class="card-grid two-col">

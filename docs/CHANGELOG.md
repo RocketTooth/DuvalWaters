@@ -2,6 +2,14 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.5.0] — 2026-12-14
+### Angler Intelligence, NOAA Shipwrecks & FWC Red Tide Expansion
+- **NOAA Charted Shipwrecks Layer (`GET /api/layers/shipwrecks`):** Added `fetchNOAAShipwrecks()` in `server/fwc_poller.js` querying NOAA ENC Direct (`enc_approach/MapServer/39`) with `dedupeFetch`, 60-minute cache, stale/offline fallback, and lazy map toggle + `esc()`-escaped detail cards.
+- **FWC Red Tide / Karenia brevis Layer (`GET /api/layers/red-tide`):** Added `fetchFWCRedTide()` in `server/fwc_poller.js` querying FWC Open Data (`Recent_Harmful_Algal_Bloom__HAB__Events_2024_present/MapServer/7`, ordered `SAMPLE_DATE DESC`) with `dedupeFetch`, 30-minute cache, official 5-tier abundance classification, and lazy severity-colored map toggle.
+- **Go / Caution / Stay Inshore Swell & Launch Index:** Added live computed Launch Index pill in both the Map header (tap-to-jump to Tides) and Tides tab combining NWS `AMZ452` advisories, NOAA Mayport wind/gusts, and NDBC Buoy `41117` swell height & wave period.
+- **Best 3-Hour Bite Window Today Card (Tides Tab):** Added dynamic peak moving-tide bite window computation combining NOAA CO-OPS High/Low predictions, USGS `02246500` backflow flow state, Mayport water temp/barometric pressure, and Launch Index tactical guidance.
+- **PWA & Release:** Bumped version to `1.5.0` across `package.json`, `server/index.js`, `server/marine_poller.js`, `docs/AUDIT_MANIFEST.json`, and `public/sw.js` (`duvalwaters-offline-v1.5`), preserving v1.4.2 zero-key Esri basemaps.
+
 ## [1.4.2] — 2026-12-14
 ### Zero-Key Basemap Fix
 - Replaced CARTO basemap tiles (`*.basemaps.cartocdn.com`, which began serving "API KEY REQUIRED" tiles) with 100% zero-key Esri ArcGIS tiles: **World Dark Gray Base + Reference** in Dark Mode and **World Street Map** in Sunlight Mode (`public/js/app.js`).

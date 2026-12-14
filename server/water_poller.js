@@ -21,6 +21,8 @@ export {
   fetchFWCSpeedZones,
   fetchFDEPAlgalBlooms,
   fetchEnrichedBoatRamps,
+  fetchNOAAShipwrecks,
+  fetchFWCRedTide,
 } from './fwc_poller.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -109,6 +111,22 @@ export const UPSTREAM_ENDPOINTS = [
     provider: 'FDEP ArcGIS FeatureServer',
     purpose: 'Daily Blue-Green Algal Bloom Site Visits & cyanotoxin monitoring',
     url: 'https://services1.arcgis.com/nRHtyn3uE1kyzoYc/ArcGIS/rest/services/AlgalBloom_Final_View/FeatureServer/0/query',
+    cacheTtlMinutes: 30,
+    auth: 'None (Zero-Key)',
+  },
+  {
+    id: 'noaa-shipwrecks',
+    provider: 'NOAA ENC Direct',
+    purpose: 'Charted shipwrecks & submerged marine structure (ENC Approach MapServer/39)',
+    url: 'https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_approach/MapServer/39/query',
+    cacheTtlMinutes: 60,
+    auth: 'None (Zero-Key)',
+  },
+  {
+    id: 'fwc-red-tide',
+    provider: 'FWC FWRI Open Data GIS',
+    purpose: 'Recent Harmful Algal Bloom (Red Tide / Karenia brevis) sampling events 2024–present (MapServer/7)',
+    url: 'https://gis.myfwc.com/mapping/rest/services/Open_Data/Recent_Harmful_Algal_Bloom__HAB__Events_2024_present/MapServer/7/query',
     cacheTtlMinutes: 30,
     auth: 'None (Zero-Key)',
   },

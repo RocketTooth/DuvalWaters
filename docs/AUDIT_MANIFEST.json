@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "updatedAt": "2026-12-14",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -50,7 +50,7 @@
     ]
   },
   "activeApiRoutes": [
-    { "method": "GET", "path": "/api/health", "purpose": "Service status, v1.4.1 metadata, dataset record counts, and in-memory cache telemetry" },
+    { "method": "GET", "path": "/api/health", "purpose": "Service status, v1.5.0 metadata, dataset record counts, and in-memory cache telemetry" },
     { "method": "GET", "path": "/api/bootstrap", "purpose": "All 6 core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 resident + non-resident permits, NOAA/USGS/NDBC seeds, bonus datasets)" },
     { "method": "GET", "path": "/api/fish-guide", "purpose": "Offline-cacheable 2026 NE Florida FWC Fish & Size Guide" },
     { "method": "GET", "path": "/api/permits", "purpose": "Offline-cacheable 2026 Florida Resident & Non-Resident Fishing Permits" },
@@ -62,7 +62,9 @@
     { "method": "GET", "path": "/api/layers/reefs", "purpose": "FWC Artificial Reefs MapServer/12 within Duval/NE FL bounding box (cached 60 min, try/catch guarded)" },
     { "method": "GET", "path": "/api/layers/speed-zones", "purpose": "FWC State Manatee Protection (MapServer 9) & Boating Safety (MapServer 10) GeoJSON polygons (60m full / 10m partial cache)" },
     { "method": "GET", "path": "/api/layers/algal-blooms", "purpose": "FDEP Daily Blue-Green Algal Bloom Site Visits (AlgalBloom_Final_View ordered SampleDateTime DESC, cached 30 min, try/catch guarded)" },
-    { "method": "GET", "path": "/api/layers/ramps-enriched", "purpose": "48 COJ boat ramps enriched with FWC Boat Ramp Inventory lanes, trailer parking, fees & water type (cached 60 min, try/catch guarded)" }
+    { "method": "GET", "path": "/api/layers/ramps-enriched", "purpose": "48 COJ boat ramps enriched with FWC Boat Ramp Inventory lanes, trailer parking, fees & water type (cached 60 min, try/catch guarded)" },
+    { "method": "GET", "path": "/api/layers/shipwrecks", "purpose": "NOAA ENC Approach MapServer/39 charted shipwrecks & submerged structure in Duval/NE FL waters (cached 60 min, try/catch guarded)" },
+    { "method": "GET", "path": "/api/layers/red-tide", "purpose": "FWC Recent Harmful Algal Bloom (Red Tide / Karenia brevis) MapServer/7 NE FL samples ordered SAMPLE_DATE DESC (cached 30 min, try/catch guarded)" }
   ],
   "upstreamEndpoints": [
     {
@@ -138,6 +140,22 @@
       "cacheTtlMinutes": 30,
       "inFlightDeduplicated": true,
       "apiKeyRequired": false
+    },
+    {
+      "provider": "NOAA ENC Direct",
+      "url": "https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_approach/MapServer/39/query",
+      "products": ["Charted shipwrecks & submerged marine structure (ENC Approach)"],
+      "cacheTtlMinutes": 60,
+      "inFlightDeduplicated": true,
+      "apiKeyRequired": false
+    },
+    {
+      "provider": "FWC FWRI Open Data GIS",
+      "url": "https://gis.myfwc.com/mapping/rest/services/Open_Data/Recent_Harmful_Algal_Bloom__HAB__Events_2024_present/MapServer/7/query",
+      "products": ["Recent Red Tide (Karenia brevis) sampling events ordered SAMPLE_DATE DESC"],
+      "cacheTtlMinutes": 30,
+      "inFlightDeduplicated": true,
+      "apiKeyRequired": false
     }
   ],
   "security": {
@@ -171,7 +189,7 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.4.2",
+    "cacheName": "duvalwaters-offline-v1.5",
     "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",
     "precachedFiles": [
       "/",

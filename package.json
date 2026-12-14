@@ -1,6 +1,6 @@
 {
   "name": "duvalwaters-angler-gis",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "DuvalWaters — Mobile-First Jacksonville River, Creek, Tide, Backflow & Angler GIS App",
   "type": "module",
   "scripts": {

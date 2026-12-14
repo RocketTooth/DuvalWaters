@@ -15,9 +15,30 @@ const TTL_10_MIN = 10 * 60 * 1000;
 const TTL_30_MIN = 30 * 60 * 1000;
 const TTL_60_MIN = 60 * 60 * 1000;
 
-// Duval County + near-shore Atlantic reef bounding box
+// Duval County + near-shore Atlantic reef & NE FL coastal HAB bounding boxes
 const DUVAL_INLAND_BBOX = '-81.98,30.08,-81.30,30.62';
 const DUVAL_REEF_BBOX = '-81.85,30.05,-80.95,30.65';
+const NEFL_RED_TIDE_BBOX = '-82.00,29.60,-80.90,30.80';
+
+const WATLEV_LABELS = {
+  1: 'Partly submerged at high water',
+  2: 'Always dry',
+  3: 'Always underwater / submerged',
+  4: 'Covers and uncovers with tide',
+  5: 'Awash',
+  6: 'Subject to inundation',
+  7: 'Floating',
+};
+
+function classifyRedTideAbundance(cells) {
+  const n = Number(cells);
+  if (!Number.isFinite(n) || n <= 0) return { label: 'Not Present (0 cells/L)', severity: 'clear' };
+  if (n <= 1000) return { label: `Background (${n.toLocaleString()} cells/L)`, severity: 'clear' };
+  if (n <= 10000) return { label: `Very Low (${n.toLocaleString()} cells/L)`, severity: 'low' };
+  if (n <= 100000) return { label: `Low (${n.toLocaleString()} cells/L)`, severity: 'low' };
+  if (n <= 1000000) return { label: `Medium (${n.toLocaleString()} cells/L)`, severity: 'moderate' };
+  return { label: `High (${n.toLocaleString()} cells/L)`, severity: 'high' };
+}
 
 const FALLBACK_REEFS = [
   {
@@ -435,6 +456,162 @@ export async function fetchEnrichedBoatRamps(cojRamps = []) {
         ttlMinutes: 60,
         fetchedAt: new Date().toISOString(),
         ramps: cojRamps.map((r) => ({ ...r, fwc_enriched: false })),
+      };
+    }
+  });
+}
+
+export async function fetchNOAAShipwrecks() {
+  const key = 'noaa_shipwrecks';
+  const cached = getCachedEntry(key);
+  if (cached) return { ...cached, cached: true };
+
+  return dedupeFetch(key, async () => {
+    const params = new URLSearchParams({
+      where: '1=1',
+      geometry: DUVAL_REEF_BBOX,
+      geometryType: 'esriGeometryEnvelope',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      outFields: '*',
+      returnGeometry: 'true',
+      outSR: '4326',
+      resultRecordCount: '180',
+      f: 'json',
+    });
+    const url = `https://encdirect.noaa.gov/arcgis/rest/services/encdirect/enc_approach/MapServer/39/query?${params}`;
+
+    try {
+      const res = await fetchWithTimeout(url);
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || 'NOAA ENC error');
+      const features = Array.isArray(json.features) ? json.features : [];
+      const wrecks = features
+        .map((f) => {
+          const a = f.attributes || {};
+          const lat = Number(f.geometry?.y);
+          const lon = Number(f.geometry?.x);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+          const rawName = String(pickAttr(a, ['OBJNAM'], '')).trim();
+          const category = String(pickAttr(a, ['CATWRK'], 'Charted Wreck'));
+          const valsouM = Number(a.VALSOU);
+          const depthFt = Number.isFinite(valsouM) && a.VALSOU !== null && a.VALSOU !== ''
+            ? Number((valsouM * 3.28084).toFixed(1))
+            : null;
+          const watlevCode = Number(a.WATLEV);
+          return {
+            name: rawName || `NOAA ${category.replace(/\b\w/g, (c) => c.toUpperCase())}`,
+            category,
+            water_level: WATLEV_LABELS[watlevCode] || 'Verify NOAA ENC chart',
+            depth_ft: depthFt,
+            chart_source: String(pickAttr(a, ['SORIND', 'DSNM'], 'NOAA ENC Approach')),
+            info: String(pickAttr(a, ['INFORM'], 'Charted submerged/surface obstruction — use navigational caution.')),
+            lat,
+            lon,
+            source: 'noaa_enc_live',
+          };
+        })
+        .filter(Boolean);
+
+      const payload = {
+        source: 'noaa_enc_live',
+        count: wrecks.length,
+        ttlMinutes: 60,
+        fetchedAt: new Date().toISOString(),
+        wrecks,
+      };
+      return setCachedEntry(key, payload, TTL_60_MIN);
+    } catch {
+      const stale = getStaleEntry(key);
+      if (stale) return { ...stale, stale: true };
+      return {
+        source: 'offline_fallback',
+        count: 0,
+        ttlMinutes: 60,
+        fetchedAt: new Date().toISOString(),
+        wrecks: [],
+        note: 'NOAA ENC Shipwrecks service temporarily unreachable. Refer to official NOAA ENC charts for submerged hazards.',
+      };
+    }
+  });
+}
+
+export async function fetchFWCRedTide() {
+  const key = 'fwc_red_tide';
+  const cached = getCachedEntry(key);
+  if (cached) return { ...cached, cached: true };
+
+  return dedupeFetch(key, async () => {
+    const params = new URLSearchParams({
+      where: '1=1',
+      geometry: NEFL_RED_TIDE_BBOX,
+      geometryType: 'esriGeometryEnvelope',
+      inSR: '4326',
+      spatialRel: 'esriSpatialRelIntersects',
+      outFields: '*',
+      orderByFields: 'SAMPLE_DATE DESC',
+      returnGeometry: 'true',
+      outSR: '4326',
+      resultRecordCount: '80',
+      f: 'json',
+    });
+    const url = `https://gis.myfwc.com/mapping/rest/services/Open_Data/Recent_Harmful_Algal_Bloom__HAB__Events_2024_present/MapServer/7/query?${params}`;
+
+    try {
+      const res = await fetchWithTimeout(url);
+      const json = await res.json();
+      if (json.error) throw new Error(json.error.message || 'FWC HAB error');
+      const features = Array.isArray(json.features) ? json.features : [];
+      const samples = features
+        .map((f) => {
+          const a = f.attributes || {};
+          const lat = Number(f.geometry?.y ?? pickAttr(a, ['LATITUDE', 'Latitude', 'Y'], NaN));
+          const lon = Number(f.geometry?.x ?? pickAttr(a, ['LONGITUDE', 'Longitude', 'X'], NaN));
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+          const rawDate = pickAttr(a, ['SAMPLE_DATE', 'SampleDate'], '');
+          const countVal = Number(pickAttr(a, ['COUNT_', 'COUNT'], 0));
+          const { label: abundance, severity } = classifyRedTideAbundance(countVal);
+          const timeStr = [pickAttr(a, ['TIME'], ''), pickAttr(a, ['TIMEZONE'], '')].filter(Boolean).join(' ');
+          return {
+            location: String(pickAttr(a, ['LOCATION', 'Location'], 'NE Florida Coastal Sample')),
+            sample_date: formatEpochDate(rawDate),
+            sort_ts: typeof rawDate === 'number' ? rawDate : Date.parse(rawDate) || 0,
+            sample_time: timeStr || '—',
+            depth_m: pickAttr(a, ['DEPTH'], null),
+            species: String(pickAttr(a, ['NAME'], 'Karenia brevis')),
+            cells_per_liter: Number.isFinite(countVal) ? countVal : 0,
+            abundance,
+            severity,
+            hab_id: String(pickAttr(a, ['HAB_ID'], '')),
+            lat,
+            lon,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.sort_ts - a.sort_ts)
+        .slice(0, 60);
+
+      const elevatedCount = samples.filter((s) => s.severity !== 'clear').length;
+      const payload = {
+        source: 'fwc_hab_live',
+        count: samples.length,
+        elevatedCount,
+        ttlMinutes: 30,
+        fetchedAt: new Date().toISOString(),
+        samples,
+      };
+      return setCachedEntry(key, payload, TTL_30_MIN);
+    } catch {
+      const stale = getStaleEntry(key);
+      if (stale) return { ...stale, stale: true };
+      return {
+        source: 'offline_fallback',
+        count: 0,
+        elevatedCount: 0,
+        ttlMinutes: 30,
+        fetchedAt: new Date().toISOString(),
+        samples: [],
+        note: 'FWC Red Tide (HAB) feed temporarily unavailable. Check MyFWC.com/RedTideStatus for latest Karenia brevis counts.',
       };
     }
   });

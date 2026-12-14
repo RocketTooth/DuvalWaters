@@ -12,6 +12,8 @@ import {
   fetchFWCSpeedZones,
   fetchFDEPAlgalBlooms,
   fetchEnrichedBoatRamps,
+  fetchNOAAShipwrecks,
+  fetchFWCRedTide,
   getMarineCacheMeta,
 } from './water_poller.js';
 
@@ -48,7 +50,7 @@ app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
     app: 'DuvalWaters',
-    version: '1.4.2',
+    version: '1.5.0',
     counts: {
       hotspots: seed.hotspots.length,
       ramps: seed.ramps.length,
@@ -177,12 +179,28 @@ app.get('/api/layers/ramps-enriched', async (_req, res) => {
   }
 });
 
+app.get('/api/layers/shipwrecks', async (_req, res) => {
+  try {
+    res.json(await fetchNOAAShipwrecks());
+  } catch {
+    res.json({ source: 'error_fallback', count: 0, wrecks: [] });
+  }
+});
+
+app.get('/api/layers/red-tide', async (_req, res) => {
+  try {
+    res.json(await fetchFWCRedTide());
+  } catch {
+    res.json({ source: 'error_fallback', count: 0, elevatedCount: 0, samples: [] });
+  }
+});
+
 app.use((_err, _req, res, _next) => {
   return res.status(500).json({ error: 'Internal server error' });
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`DuvalWaters v1.4.2 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
+  console.log(`DuvalWaters v1.5.0 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
 });
 
 function gracefulShutdown(signal) {
