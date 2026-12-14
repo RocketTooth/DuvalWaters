@@ -1,0 +1,101 @@
+[
+  {
+    "name": "B & M Bait And Tackle",
+    "area": "Mayport / Atlantic Beach",
+    "address": "2789 Jimmy Buffett Mem Hwy, Jacksonville, FL 32233",
+    "phone": "(904) 249-3933",
+    "rating": 4.7,
+    "reviews": 619,
+    "specialty": "Live shrimp, mud minnows, fiddler crabs, cast nets & tide board",
+    "lat": 30.3515,
+    "lon": -81.414
+  },
+  {
+    "name": "Browns Creek Fish Camp",
+    "area": "Northside / Heckscher Dr",
+    "address": "5212 Heckscher Dr, Jacksonville, FL 32226",
+    "phone": "(904) 757-1600",
+    "rating": 4.4,
+    "reviews": 551,
+    "specialty": "Live bait, pier fishing dock, veteran-owned, 24/7 bait station",
+    "lat": 30.4193,
+    "lon": -81.5194
+  },
+  {
+    "name": "Strike-Zone Fishing",
+    "area": "Southside / Beach Blvd",
+    "address": "11702 Beach Blvd, Jacksonville, FL 32246",
+    "phone": "(904) 641-2433",
+    "rating": 4.7,
+    "reviews": 825,
+    "specialty": "Massive saltwater/offshore/fly tackle, reel spooling & rod repair",
+    "lat": 30.2877,
+    "lon": -81.5035
+  },
+  {
+    "name": "Jacksonville Beach Bait & Tackle",
+    "area": "Jax Beach / ICW",
+    "address": "224 20th St N, Jacksonville Beach, FL 32250",
+    "phone": "(904) 561-2248",
+    "rating": 4.7,
+    "reviews": 90,
+    "specialty": "Live & dead bait right between Beach Marine & public boat ramp",
+    "lat": 30.3055,
+    "lon": -81.4148
+  },
+  {
+    "name": "Arlington Bait & Tackle",
+    "area": "Arlington / Central Jax",
+    "address": "983 University Blvd N, Jacksonville, FL 32211",
+    "phone": "(904) 743-3200",
+    "rating": 4.5,
+    "reviews": 307,
+    "specialty": "Veteran/women-owned, beginner-friendly rigging advice & live bait",
+    "lat": 30.3364,
+    "lon": -81.6012
+  },
+  {
+    "name": "Trout River Fish Co",
+    "area": "Northside / N Main St",
+    "address": "8074 N Main St, Jacksonville, FL 32208",
+    "phone": "(904) 765-8651",
+    "rating": 4.5,
+    "reviews": 1742,
+    "specialty": "Fresh dead shrimp, seafood market, rods/reels & line spooling",
+    "lat": 30.4024,
+    "lon": -81.6487
+  },
+  {
+    "name": "The Sinker Guy",
+    "area": "Arlington / Surf Gear",
+    "address": "7054 Tynan Ave, Jacksonville, FL 32211",
+    "phone": "(904) 718-5778",
+    "rating": 5.0,
+    "reviews": 112,
+    "specialty": "Custom surf/pompano rigs, sputnik sinkers & Fishbites",
+    "lat": 30.3435,
+    "lon": -81.584
+  },
+  {
+    "name": "Wiles Seafood",
+    "area": "Blount Island / Heckscher",
+    "address": "4986 Heckscher Dr, Jacksonville, FL 32226",
+    "phone": "(904) 624-9922",
+    "rating": 4.6,
+    "reviews": 34,
+    "specialty": "Fresh Blount Island shrimp, ice & quick tackle stop",
+    "lat": 30.415,
+    "lon": -81.525
+  },
+  {
+    "name": "Resellers Reef",
+    "area": "Orange Park / Westside",
+    "address": "1632 Park Ave #102, Orange Park, FL 32073",
+    "phone": "(904) 375-1091",
+    "rating": 4.9,
+    "reviews": 250,
+    "specialty": "Buy/sell/trade rods & reels, spooling & local river rigging",
+    "lat": 30.1682,
+    "lon": -81.7032
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "name": "duvalwaters-angler-gis",
+  "version": "1.4.0",
+  "description": "DuvalWaters — Mobile-First Jacksonville River, Creek, Tide, Backflow & Angler GIS App",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "export-audit": "node server/export_audit.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.1",
+    "helmet": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

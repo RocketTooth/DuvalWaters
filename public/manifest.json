@@ -1,0 +1,26 @@
+{
+  "name": "DuvalWaters — Jacksonville River, Creek, Tide & Angler GIS",
+  "short_name": "DuvalWaters",
+  "description": "Mobile-first Jacksonville & Duval County fishing hotspots, 48 boat ramps, live NOAA tides, USGS St. Johns backflow, marine conditions, and offline 2026 FWC size/bag limits & Florida permits.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070D19",
+  "theme_color": "#070D19",
+  "categories": ["navigation", "sports", "weather", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/brand/duvalwaters-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/brand/duvalwaters-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "FWC Artificial Reefs in Florida (4,442+ Deployments)",
+    "type": "ArcGIS MapServer",
+    "cost": "Free / Zero-Key",
+    "url": "https://gis.myfwc.com/mapping/rest/services/Open_Data/Artificial_Reef_Locations_in_Florida/MapServer",
+    "use_case": "Offshore/inshore Duval artificial reefs (Captain Daddy, Bus Stop Barge, Acosta Bridge Rubble, Spike Reef) with depth & GPS."
+  },
+  {
+    "name": "FWC State Manatee Protection Zones (FAC 68C-22)",
+    "type": "ArcGIS MapServer",
+    "cost": "Free / Zero-Key",
+    "url": "https://gis.myfwc.com/hosting/rest/services/Open_Data/State_Manatee_Protection_Zones_in_Florida/MapServer/9",
+    "use_case": "Slow-speed & idle-speed manatee polygons along St. Johns River & creeks."
+  },
+  {
+    "name": "FWC State Boating Safety / Restricted Zones (FAC 68D-24)",
+    "type": "ArcGIS MapServer",
+    "cost": "Free / Zero-Key",
+    "url": "https://gis.myfwc.com/hosting/rest/services/Open_Data/State_Boating_Safety_Zones_Florida/MapServer/10",
+    "use_case": "Official no-wake & boating restricted zones for boaters/kayakers."
+  },
+  {
+    "name": "FWC Florida Boat Ramp Inventory",
+    "type": "ArcGIS MapServer",
+    "cost": "Free / Zero-Key",
+    "url": "https://gis.myfwc.com/mapping/rest/services/Open_Data/FWC_Florida_Boat_Ramp_Inventory/MapServer/4",
+    "use_case": "Enriches COJ ramps with ramp lanes, trailer parking counts, fees & saltwater/freshwater flags."
+  },
+  {
+    "name": "FDEP Blue-Green Algal Bloom Site Visits (Daily)",
+    "type": "ArcGIS FeatureServer",
+    "cost": "Free / Zero-Key",
+    "url": "https://services1.arcgis.com/nRHtyn3uE1kyzoYc/arcgis/rest/services/VIEW_FL_Algal_Bloom_Site_Visits_1/FeatureServer/0",
+    "use_case": "Daily St. Johns River cyanotoxin & algal bloom safety alerts."
+  },
+  {
+    "name": "NWS Jacksonville Coastal Marine Forecast (AMZ452 / AMZ472)",
+    "type": "NWS Weather API",
+    "cost": "Free / Zero-Key",
+    "url": "https://api.weather.gov/alerts/active?zone=AMZ452",
+    "use_case": "Live Small Craft Advisories, wave height/period, and Intracoastal chop."
+  },
+  {
+    "name": "NOAA CO-OPS Mayport Water Temp, Wind & Barometric Pressure",
+    "type": "NOAA CO-OPS API",
+    "cost": "Free / Zero-Key",
+    "url": "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=8720218&product=water_temperature&date=latest&units=english&time_zone=lst_ldt&format=json",
+    "use_case": "Live water temp, wind speed/direction, and falling barometric pressure bite triggers."
+  },
+  {
+    "name": "NOAA NDBC St. Augustine Waverider Buoy 41117",
+    "type": "NOAA NDBC Feed",
+    "cost": "Free / Zero-Key",
+    "url": "https://www.ndbc.noaa.gov/data/realtime2/41117.txt",
+    "use_case": "Live offshore swell height, wave period, and sea surface temperature."
+  },
+  {
+    "name": "Florida DOH Duval Healthy Beaches Bacteria Monitoring",
+    "type": "FDOH Public Data",
+    "cost": "Free / Public",
+    "url": "https://duval.floridahealth.gov/programs-and-services/environmental-public-health/beaches-water-quality/",
+    "use_case": "Bi-weekly March\u2013Oct Enterococcus bacteria advisories from Jax Beach to Little Talbot Island."
+  }
+]

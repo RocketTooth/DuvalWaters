@@ -1,0 +1,197 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { applySecurityMiddleware, sanitizeStationId } from './security.js';
+import {
+  loadSeedJson,
+  fetchLiveNOAATides,
+  fetchLiveUSGSFlow,
+  fetchMarineConditions,
+  fetchFWCArtificialReefs,
+  fetchFWCSpeedZones,
+  fetchFDEPAlgalBlooms,
+  fetchEnrichedBoatRamps,
+  getMarineCacheMeta,
+} from './water_poller.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const app = express();
+const PORT = Number(process.env.PORT || 3001);
+
+// Required behind Render / Railway / Fly.io reverse proxies for accurate rate-limiting IP detection
+app.set('trust proxy', 1);
+
+applySecurityMiddleware(app, { port: PORT });
+app.use(express.json({ limit: '64kb' }));
+app.use(express.static(path.resolve(__dirname, '../public'), {
+  setHeaders(res, filePath) {
+    if (filePath.endsWith('sw.js')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  },
+}));
+
+const seed = {
+  hotspots: await loadSeedJson('hotspots.json'),
+  ramps: await loadSeedJson('boat_ramps.json'),
+  baitShops: await loadSeedJson('bait_shops.json'),
+  fishGuide: await loadSeedJson('fish_guide_2026.json'),
+  permits: await loadSeedJson('permits_2026.json'),
+  noaaSeed: await loadSeedJson('noaa_tides_seed.json'),
+  usgsSeed: await loadSeedJson('usgs_gauges_seed.json'),
+  ndbcSeed: await loadSeedJson('ndbc_buoys_seed.json'),
+  bonusDatasets: await loadSeedJson('bonus_free_water_datasets.json'),
+};
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    app: 'DuvalWaters',
+    version: '1.4.0',
+    counts: {
+      hotspots: seed.hotspots.length,
+      ramps: seed.ramps.length,
+      baitShops: seed.baitShops.length,
+      fishSpecies: seed.fishGuide.length,
+      permits: seed.permits.length,
+      bonusDatasets: seed.bonusDatasets.length,
+    },
+    cache: getMarineCacheMeta(),
+  });
+});
+
+app.get('/api/bootstrap', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json(seed);
+});
+
+// Dedicated offline-cacheable endpoints for 2026 FWC Fish Guide & Florida Permits
+app.get('/api/fish-guide', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(seed.fishGuide);
+});
+
+app.get('/api/permits', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(seed.permits);
+});
+
+// Whitelisted static JSON paths for Service Worker offline precaching
+app.get('/data/fish_guide_2026.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(seed.fishGuide);
+});
+
+app.get('/data/permits_2026.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(seed.permits);
+});
+
+app.get('/api/live/tides', async (req, res) => {
+  const station = sanitizeStationId(req.query.station, '8720218');
+  try {
+    const live = await fetchLiveNOAATides(station);
+    res.json(live);
+  } catch {
+    res.json({
+      source: 'seed_fallback',
+      station,
+      fallback: seed.noaaSeed[station] || seed.noaaSeed['8720218'],
+    });
+  }
+});
+
+app.get('/api/live/backflow', async (_req, res) => {
+  try {
+    const live = await fetchLiveUSGSFlow('02246500');
+    res.json(live);
+  } catch {
+    const sample = seed.usgsSeed?.live_sample || [];
+    res.json({
+      source: 'seed_fallback',
+      site: '02246500',
+      latest_cfs: null,
+      gage_height_ft: null,
+      direction: 'Seed telemetry loaded (USGS live unreachable)',
+      flow_state: 'unknown',
+      recent_points: sample.slice(-12),
+    });
+  }
+});
+
+app.get('/api/live/marine-conditions', async (_req, res) => {
+  try {
+    const conditions = await fetchMarineConditions(seed.ndbcSeed);
+    res.json(conditions);
+  } catch {
+    res.status(200).json({
+      source: 'seed_fallback',
+      fetchedAt: new Date().toISOString(),
+      nws: { zone: 'AMZ452', count: 0, status: 'offline_fallback', alerts: [], live: false },
+      mayport: { station: '8720218', live: false },
+      buoy: { buoyId: '41117', source: 'seed_fallback', ...seed.ndbcSeed['41117'] },
+    });
+  }
+});
+
+app.get('/api/layers/reefs', async (_req, res) => {
+  try {
+    res.json(await fetchFWCArtificialReefs());
+  } catch {
+    res.json({ source: 'error_fallback', count: 0, reefs: [] });
+  }
+});
+
+app.get('/api/layers/speed-zones', async (_req, res) => {
+  try {
+    res.json(await fetchFWCSpeedZones());
+  } catch {
+    res.json({
+      source: 'error_fallback',
+      count: 0,
+      partial: false,
+      geojson: { type: 'FeatureCollection', features: [] },
+    });
+  }
+});
+
+app.get('/api/layers/algal-blooms', async (_req, res) => {
+  try {
+    res.json(await fetchFDEPAlgalBlooms());
+  } catch {
+    res.json({ source: 'error_fallback', count: 0, visits: [] });
+  }
+});
+
+app.get('/api/layers/ramps-enriched', async (_req, res) => {
+  try {
+    res.json(await fetchEnrichedBoatRamps(seed.ramps));
+  } catch {
+    res.json({
+      source: 'error_fallback',
+      totalRamps: seed.ramps.length,
+      enrichedCount: 0,
+      ramps: seed.ramps.map((r) => ({ ...r, fwc_enriched: false })),
+    });
+  }
+});
+
+app.use((_err, _req, res, _next) => {
+  return res.status(500).json({ error: 'Internal server error' });
+});
+
+const server = app.listen(PORT, () => {
+  console.log(`DuvalWaters v1.4 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
+});
+
+function gracefulShutdown(signal) {
+  console.log(`${signal} received — shutting down DuvalWaters server gracefully...`);
+  server.close(() => {
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 8000).unref();
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));

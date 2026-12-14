@@ -1,0 +1,244 @@
+{
+  "coords": {
+    "02231291": {
+      "name": "NASSAU RIVER NEAR TISONIA, FL",
+      "lat": 30.5507931,
+      "lon": -81.5898179
+    },
+    "02246160": {
+      "name": "JULINGTON CRK AT OLD ST AUGUST RD NR BAYARD, FL",
+      "lat": 30.14333056,
+      "lon": -81.5559
+    },
+    "022462002": {
+      "name": "DURBIN CREEK NEAR FRUIT COVE, FL",
+      "lat": 30.11916667,
+      "lon": -81.54638889
+    },
+    "02246459": {
+      "name": "CEDAR RIVER AT SAN JUAN AVENUE AT JACKSONVILLE, FL",
+      "lat": 30.28218375,
+      "lon": -81.7403761
+    },
+    "02246500": {
+      "name": "ST. JOHNS RIVER AT JACKSONVILLE, FL",
+      "lat": 30.3224616,
+      "lon": -81.6653735
+    },
+    "02246518": {
+      "name": "POTTSBURG CRK AT US90 NR S. JACKSONVILLE, FL",
+      "lat": 30.28696944,
+      "lon": -81.57
+    },
+    "02246621": {
+      "name": "TROUT R NR JACKSONVILLE FLA",
+      "lat": 30.41746058,
+      "lon": -81.69648758
+    },
+    "02246825": {
+      "name": "CLAPBOARD CREEK NR JACKSONVILLE, FL",
+      "lat": 30.44838056,
+      "lon": -81.5182611
+    }
+  },
+  "live_sample": [
+    {
+      "code": "02231291",
+      "site": "NASSAU RIVER NEAR TISONIA, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -17500.0,
+      "max": 19800.0,
+      "latest": -16200.0,
+      "n": 191
+    },
+    {
+      "code": "02231291",
+      "site": "NASSAU RIVER NEAR TISONIA, FL",
+      "var": "Gage height, ft",
+      "min": 8.8,
+      "max": 13.65,
+      "latest": 12.43,
+      "n": 191
+    },
+    {
+      "code": "02246160",
+      "site": "JULINGTON CRK AT OLD ST AUGUST RD NR BAYARD, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -117.0,
+      "max": 179.0,
+      "latest": 98.7,
+      "n": 190
+    },
+    {
+      "code": "02246160",
+      "site": "JULINGTON CRK AT OLD ST AUGUST RD NR BAYARD, FL",
+      "var": "Gage height, ft",
+      "min": -0.09,
+      "max": 1.06,
+      "latest": 0.55,
+      "n": 190
+    },
+    {
+      "code": "022462002",
+      "site": "DURBIN CREEK NEAR FRUIT COVE, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -42.5,
+      "max": 182.0,
+      "latest": 132.0,
+      "n": 191
+    },
+    {
+      "code": "022462002",
+      "site": "DURBIN CREEK NEAR FRUIT COVE, FL",
+      "var": "Gage height, ft",
+      "min": 0.0,
+      "max": 1.11,
+      "latest": 0.54,
+      "n": 191
+    },
+    {
+      "code": "02246318",
+      "site": "ORTEGA RIVER AT KIRWIN ROAD NEAR JACKSONVILLE,FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": 78.6,
+      "max": 118.0,
+      "latest": 78.6,
+      "n": 188
+    },
+    {
+      "code": "02246318",
+      "site": "ORTEGA RIVER AT KIRWIN ROAD NEAR JACKSONVILLE,FL",
+      "var": "Gage height, ft",
+      "min": 7.78,
+      "max": 8.31,
+      "latest": 7.78,
+      "n": 188
+    },
+    {
+      "code": "02246459",
+      "site": "CEDAR RIVER AT SAN JUAN AVENUE AT JACKSONVILLE, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -419.0,
+      "max": 543.0,
+      "latest": -353.0,
+      "n": 189
+    },
+    {
+      "code": "02246459",
+      "site": "CEDAR RIVER AT SAN JUAN AVENUE AT JACKSONVILLE, FL",
+      "var": "Gage height, ft",
+      "min": 11.09,
+      "max": 12.81,
+      "latest": 12.21,
+      "n": 189
+    },
+    {
+      "code": "02246500",
+      "site": "ST. JOHNS RIVER AT JACKSONVILLE, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -169000.0,
+      "max": 157000.0,
+      "latest": 18800.0,
+      "n": 191
+    },
+    {
+      "code": "02246500",
+      "site": "ST. JOHNS RIVER AT JACKSONVILLE, FL",
+      "var": "Gage height, ft",
+      "min": 10.28,
+      "max": 12.32,
+      "latest": 12.11,
+      "n": 191
+    },
+    {
+      "code": "02246515",
+      "site": "POTTSBURG CREEK NR SOUTH JACKSONVILLE, FLA.",
+      "var": "Streamflow, ft&#179;/s",
+      "min": 11.3,
+      "max": 14.1,
+      "latest": 11.3,
+      "n": 188
+    },
+    {
+      "code": "02246515",
+      "site": "POTTSBURG CREEK NR SOUTH JACKSONVILLE, FLA.",
+      "var": "Gage height, ft",
+      "min": 20.09,
+      "max": 20.24,
+      "latest": 20.09,
+      "n": 188
+    },
+    {
+      "code": "02246518",
+      "site": "POTTSBURG CRK AT US90 NR S. JACKSONVILLE, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -339.0,
+      "max": 515.0,
+      "latest": -235.0,
+      "n": 162
+    },
+    {
+      "code": "02246518",
+      "site": "POTTSBURG CRK AT US90 NR S. JACKSONVILLE, FL",
+      "var": "Gage height, ft",
+      "min": -1.11,
+      "max": 1.87,
+      "latest": 0.28,
+      "n": 187
+    },
+    {
+      "code": "02246621",
+      "site": "TROUT R NR JACKSONVILLE FLA",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -4180.0,
+      "max": 6720.0,
+      "latest": -4020.0,
+      "n": 188
+    },
+    {
+      "code": "02246621",
+      "site": "TROUT R NR JACKSONVILLE FLA",
+      "var": "Gage height, ft",
+      "min": -1.56,
+      "max": 1.93,
+      "latest": 0.57,
+      "n": 188
+    },
+    {
+      "code": "02246825",
+      "site": "CLAPBOARD CREEK NR JACKSONVILLE, FL",
+      "var": "Streamflow, ft&#179;/s",
+      "min": -1580.0,
+      "max": 2500.0,
+      "latest": -1290.0,
+      "n": 187
+    },
+    {
+      "code": "02246825",
+      "site": "CLAPBOARD CREEK NR JACKSONVILLE, FL",
+      "var": "Gage height, ft",
+      "min": -1.96,
+      "max": 2.26,
+      "latest": 0.6,
+      "n": 187
+    },
+    {
+      "code": "301124081395901",
+      "site": "ST.JOHNS RIVER BUCKMAN BRIDGE AT JACKSONVILLE,FL",
+      "var": "Gage height, ft",
+      "min": -0.18,
+      "max": 1.12,
+      "latest": 0.64,
+      "n": 191
+    },
+    {
+      "code": "302309081333001",
+      "site": "ST JOHNS R DAMES POINT BRIDGE AT JACKSONVILLE, FL",
+      "var": "Gage height, ft",
+      "min": -1.92,
+      "max": 1.96,
+      "latest": 0.71,
+      "n": 187
+    }
+  ]
+}

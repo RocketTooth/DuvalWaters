@@ -1,0 +1,44 @@
+# DuvalWaters Changelog
+
+All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
+
+## [1.4.0] — 2026-12-14
+### Security, Offline PWA & Reliability Hardening (6-Specialist Audit Fixes)
+- **Self-Hosted Leaflet 1.9.4 & Strict Self-Only Script CSP:**
+  - Vendored Leaflet 1.9.4 (`leaflet.css`, `leaflet.js`, and marker/layer images) into `public/vendor/leaflet/` and removed `https://unpkg.com` from `scriptSrc` and `styleSrc` in `server/security.js` (`script-src 'self'`).
+  - Added `public/assets/brand/duvalwaters-icon-192.png` and `duvalwaters-icon-512.png` and wired them into `public/manifest.json` and `apple-touch-icon`.
+  - Bumped Service Worker cache to `duvalwaters-offline-v1.4`, precached vendor Leaflet & PNG icons, added `event.waitUntil(networkPromise)` background revalidation on `isOfflineCritical` routes, and fixed `await caches.match()` navigation fallback.
+- **Offline-First Client Boot & Telemetry Protection:**
+  - Rendered Fish Guide, Permits, Bait Shops, and Bonus Datasets before `initMap()`, with a guarded `typeof L !== 'undefined'` fallback view inside `#map`.
+  - Added `if (!res.ok) throw new Error('Offline')` guards in `loadMarineConditions()`, `loadBackflow()`, `loadTides()`, and bonus layer loaders so Service Worker `503` responses never overwrite UI tiles with `N/A`/`undefined`.
+- **GIS, Hydrology & Cache Reliability:**
+  - Switched NOAA CO-OPS date formatting in `server/marine_poller.js` to `America/New_York` (`Intl.DateTimeFormat`) so UTC cloud deployments never skip Jacksonville evening tides.
+  - Added `inFlight` Promise Map deduplication (`dedupeFetch`) across all marine, NOAA, USGS, FWC, and FDEP pollers to prevent thundering-herd upstream calls.
+  - Hardened `fetchMarineConditions()` to serve stale live data or cache `seed_fallback` for 60s instead of 15 min; updated `User-Agent` with NWS contact identifier.
+  - Switched `fetchFDEPAlgalBlooms()` to FDEP's public zero-key `AlgalBloom_Final_View/FeatureServer/0` ordered by `SampleDateTime DESC` (replacing the deprecated token-gated `VIEW_FL_Algal_Bloom_Site_Visits_1` view) so current 2026 site visits load live, and added 10-minute `partial: true` caching to `fetchFWCSpeedZones()`.
+- **Production Server & UX Polish:**
+  - Enabled `app.set('trust proxy', 1)`, wrapped all 4 `/api/layers/*` handlers in `try/catch`, switched CORS rejection to `callback(null, false)`, and added graceful `SIGTERM`/`SIGINT` shutdown (`server.close()`).
+  - Raised `.snap-btn` touch targets to `44px`, kept desktop `GPS` and `Duval` reset buttons visible at `>=1024px`, fixed GPS marker leak (`state.userLocationMarker`), added user-facing geolocation error & basemap `tileerror` toasts, preserved checkbox keyboard focus with in-place badge updates, and added Non-Resident Florida Saltwater license options (3-day $17, 7-day $30, Annual $47) to `data/permits_2026.json`.
+
+## [1.3.0] — 2026-12-14
+### Added
+- **Mobile-First On-The-Water UX (`375px–430px` primary, `>=1024px` desktop split-screen):**
+  - Full `100dvh` layout with `viewport-fit=cover` safe-area insets and strict zero horizontal scroll (`overflow-x: hidden`).
+  - Sticky 5-tab mobile bottom navigation bar (**Map**, **Tides**, **Fish Guide**, **Bait & Permits**, **Learn 101**) with `>=44px` touch targets and `>=16px` search inputs.
+  - One-tap **Sunlight Mode** high-contrast toggle (`data-theme="sunlight"`) with automatic Leaflet dark/light basemap switching and `localStorage` persistence.
+  - Full-bleed Leaflet map on mobile with collapsible Layers drawer and swipeable `peek` / `half` / `full` bottom sheet displaying hotspot target species, best tide, recommended bait, pro tips, and one-tap **Navigate in Google Maps** / **Street View** CTAs.
+- **Live Marine Conditions Strip (Tides Tab):**
+  - Server-side 15-min cached aggregation (`GET /api/live/marine-conditions`) pulling NWS Marine Zone `AMZ452` advisories, NOAA CO-OPS Mayport (`8720218`) water temp/wind/barometric pressure, and NDBC Buoy `41117` swell height/period/direction/SST with seed fallback.
+  - Added 4-station NOAA Tide Lag switcher (`8720218` Mayport, `8720219` Dames Pt, `8720226` Main St, `8720357` Ortega) and inline 24-hour SVG sparkline for USGS `02246500` St. Johns River reversing discharge.
+- **Bonus Zero-Key Toggleable GIS Layers (`server/fwc_poller.js`):**
+  - `GET /api/layers/reefs` — FWC Artificial Reefs (`gis.myfwc.com` MapServer, 60-min cache + Duval reef seed fallback).
+  - `GET /api/layers/speed-zones` — FWC State Manatee Protection Zones (MapServer 9) & Boating Safety Zones (MapServer 10) GeoJSON polygons (60-min cache).
+  - `GET /api/layers/algal-blooms` — FDEP Daily Blue-Green Algal Bloom Site Visits (FeatureServer 0, 30-min cache).
+  - `GET /api/layers/ramps-enriched` — Enriches all 48 COJ boat ramps/kayak launches with FWC Boat Ramp Inventory metadata (lanes, trailer parking, fees, water type, 60-min cache).
+- **Offline PWA Support (`public/manifest.json`, `public/sw.js`):**
+  - Precaches app shell plus `/api/fish-guide`, `/api/permits`, `/data/fish_guide_2026.json`, and `/data/permits_2026.json` for zero-signal creek and offshore access.
+- **Security & Audit Infrastructure:**
+  - Modularized backend (`server/security.js`, `server/marine_poller.js`, `server/fwc_poller.js`, `server/water_poller.js`, `server/index.js`).
+  - Eliminated all inline `<script>` tags so Helmet CSP enforces `script-src 'self' https://unpkg.com` without `'unsafe-inline'`.
+  - Added `npm run export-audit` (`server/export_audit.js`) generating clean `exports/DuvalWaters_Audit_Snapshot_YYYYMMDD.zip` archives strictly excluding `node_modules/`, `.env`, `*.db*`, and `exports/`.
+  - Added `docs/DESIGN_SYSTEM.md`, `docs/AUDIT_MANIFEST.json`, `docs/GEMINI_AUDIT_BRIEF.md`, and `docs/CHANGELOG.md`.

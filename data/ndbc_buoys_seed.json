@@ -1,0 +1,74 @@
+{
+  "41112": {
+    "name": "Offshore Fernandina Beach (12 nm)",
+    "data": {
+      "YY": "2026",
+      "MM": "12",
+      "DD": "14",
+      "hh": "03",
+      "mm": "26",
+      "WDIR": "MM",
+      "WSPD": "MM",
+      "GST": "MM",
+      "WVHT": "1.9",
+      "DPD": "8",
+      "APD": "5.7",
+      "MWD": "110",
+      "PRES": "MM",
+      "ATMP": "MM",
+      "WTMP": "17.8",
+      "DEWP": "MM",
+      "VIS": "MM",
+      "PTDY": "MM",
+      "TIDE": "MM"
+    }
+  },
+  "41117": {
+    "name": "St. Augustine (6 nm)",
+    "data": {
+      "YY": "2026",
+      "MM": "12",
+      "DD": "14",
+      "hh": "03",
+      "mm": "26",
+      "WDIR": "MM",
+      "WSPD": "MM",
+      "GST": "MM",
+      "WVHT": "2.2",
+      "DPD": "7",
+      "APD": "5.7",
+      "MWD": "104",
+      "PRES": "MM",
+      "ATMP": "MM",
+      "WTMP": "20.0",
+      "DEWP": "MM",
+      "VIS": "MM",
+      "PTDY": "MM",
+      "TIDE": "MM"
+    }
+  },
+  "41008": {
+    "name": "Grays Reef (40 nm NNE)",
+    "data": {
+      "YY": "2026",
+      "MM": "12",
+      "DD": "14",
+      "hh": "03",
+      "mm": "20",
+      "WDIR": "120",
+      "WSPD": "8.0",
+      "GST": "10.0",
+      "WVHT": "MM",
+      "DPD": "MM",
+      "APD": "MM",
+      "MWD": "MM",
+      "PRES": "1017.1",
+      "ATMP": "21.2",
+      "WTMP": "MM",
+      "DEWP": "19.7",
+      "VIS": "MM",
+      "PTDY": "MM",
+      "TIDE": "MM"
+    }
+  }
+}

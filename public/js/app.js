@@ -1,0 +1,1154 @@
+/**
+ * DuvalWaters v1.4 — Mobile-First Client Application
+ * Zero inline scripts; self-hosted Leaflet 1.9.4; strict HTML escaping; Sunlight Mode;
+ * swipeable bottom sheet; offline-resilient 2026 FWC Fish Guide & Permits; lazy FWC/FDEP GIS layers.
+ */
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+}[c]));
+
+const safeUrl = (url) => {
+  try {
+    const parsed = new URL(String(url));
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') ? parsed.href : '#';
+  } catch {
+    return '#';
+  }
+};
+
+const gmDir = (lat, lon) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}&travelmode=driving`;
+const gmPano = (lat, lon) => `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodeURIComponent(`${lat},${lon}`)}`;
+
+const STATION_LABELS = {
+  '8720218': 'Mayport Bar Pilot Dock (8720218 • Inlet Mi 0)',
+  '8720219': 'Dames Point Bridge (8720219 • ~50 min lag)',
+  '8720226': 'Main St Bridge / Downtown (8720226 • ~1h 55m lag)',
+  '8720357': 'Ortega / I-295 Buckman (8720357 • ~2h 45m+ lag)',
+};
+
+const LAYER_CONFIG = [
+  { id: 'hotspots', group: 'Core Duval Layers', label: '18 Fishing Hotspots', color: '#00D4B4', defaultOn: true },
+  { id: 'ramps', group: 'Core Duval Layers', label: '48 Boat Ramps & Kayaks', color: '#38BDF8', defaultOn: true },
+  { id: 'bait', group: 'Core Duval Layers', label: '9 Local Bait & Tackle', color: '#F59E0B', defaultOn: true },
+  { id: 'usgs', group: 'Core Duval Layers', label: '8 USGS Reversing Gauges', color: '#F43F5E', defaultOn: true },
+  { id: 'reefs', group: 'Bonus Zero-Key GIS Layers', label: 'FWC Artificial Reefs', color: '#A78BFA', defaultOn: false },
+  { id: 'speedZones', group: 'Bonus Zero-Key GIS Layers', label: 'FWC Manatee & Speed Zones', color: '#FB7185', defaultOn: false },
+  { id: 'algalBlooms', group: 'Bonus Zero-Key GIS Layers', label: 'FDEP Blue-Green Algal Blooms', color: '#84CC16', defaultOn: false },
+];
+
+const state = {
+  map: null,
+  baseTileLayer: null,
+  userLocationMarker: null,
+  layers: {},
+  layersMounted: false,
+  layerActive: {
+    hotspots: true,
+    ramps: true,
+    bait: true,
+    usgs: true,
+    reefs: false,
+    speedZones: false,
+    algalBlooms: false,
+  },
+  layerLoaded: {
+    reefs: false,
+    speedZones: false,
+    algalBlooms: false,
+    rampsEnriched: false,
+  },
+  layerCounts: {
+    hotspots: 0,
+    ramps: 0,
+    bait: 0,
+    usgs: 0,
+    reefs: 'tap',
+    speedZones: 'tap',
+    algalBlooms: 'tap',
+  },
+  data: null,
+  selectedHotspotIdx: 0,
+  sheetSnap: 'peek',
+  sunlight: false,
+  tidesLoadedStation: null,
+  toastTimer: null,
+  lastTileErrorAt: 0,
+};
+
+// ---------------- User-Facing Map Toast ----------------
+function showMapToast(message, durationMs = 4200) {
+  const toast = document.getElementById('map-status-toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.remove('hidden');
+  if (state.toastTimer) clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => {
+    toast.classList.add('hidden');
+  }, durationMs);
+}
+
+// ---------------- Service Worker & Online/Offline Status ----------------
+function initPWA() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+
+  const offlinePill = document.getElementById('offline-pill');
+  const syncNetworkUI = () => {
+    if (!offlinePill) return;
+    offlinePill.classList.toggle('hidden', navigator.onLine);
+  };
+  window.addEventListener('online', syncNetworkUI);
+  window.addEventListener('offline', syncNetworkUI);
+  syncNetworkUI();
+}
+
+// ---------------- Sunlight Mode (High-Contrast Glare Toggle) ----------------
+function applyTheme(sunlight) {
+  state.sunlight = Boolean(sunlight);
+  document.documentElement.setAttribute('data-theme', state.sunlight ? 'sunlight' : 'dark');
+  const btn = document.getElementById('sunlight-toggle');
+  const metaTheme = document.getElementById('meta-theme-color');
+  if (btn) {
+    btn.setAttribute('aria-pressed', String(state.sunlight));
+    const lbl = btn.querySelector('.sun-label');
+    if (lbl) lbl.textContent = state.sunlight ? 'Dark Mode' : 'Sunlight';
+  }
+  if (metaTheme) {
+    metaTheme.setAttribute('content', state.sunlight ? '#FFFFFF' : '#070D19');
+  }
+  try {
+    localStorage.setItem('duvalwaters_theme', state.sunlight ? 'sunlight' : 'dark');
+  } catch {}
+  updateBasemapTiles();
+}
+
+function updateBasemapTiles() {
+  if (!state.map || typeof L === 'undefined') return;
+  if (state.baseTileLayer) {
+    state.baseTileLayer.off('tileerror');
+    state.map.removeLayer(state.baseTileLayer);
+  }
+  const tileUrl = state.sunlight
+    ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+    : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+
+  state.baseTileLayer = L.tileLayer(tileUrl, {
+    attribution: '&copy; OpenStreetMap &copy; CARTO | DuvalWaters GIS',
+    maxZoom: 18,
+  });
+
+  state.baseTileLayer.on('tileerror', () => {
+    const now = Date.now();
+    if (now - state.lastTileErrorAt > 15000) {
+      state.lastTileErrorAt = now;
+      showMapToast('Map tiles unavailable offline — hotspot cards, Fish Guide & Permits remain available.', 5000);
+    }
+  });
+
+  state.baseTileLayer.addTo(state.map);
+  state.baseTileLayer.bringToBack();
+}
+
+function initThemeToggle() {
+  let saved = false;
+  try {
+    saved = localStorage.getItem('duvalwaters_theme') === 'sunlight';
+  } catch {}
+  applyTheme(saved);
+
+  const btn = document.getElementById('sunlight-toggle');
+  if (btn) {
+    btn.addEventListener('click', () => applyTheme(!state.sunlight));
+  }
+}
+
+// ---------------- Navigation Tabs ----------------
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab, .bottom-nav-btn').forEach((el) => {
+    el.classList.toggle('active', el.dataset.tab === tabId);
+  });
+  document.querySelectorAll('.view').forEach((view) => {
+    view.classList.toggle('active', view.id === `view-${tabId}`);
+  });
+  if (tabId === 'map' && state.map) {
+    setTimeout(() => state.map.invalidateSize(), 60);
+  }
+}
+
+function initTabs() {
+  document.querySelectorAll('.nav-tab, .bottom-nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // Bait & Permits segmented sub-tabs
+  document.querySelectorAll('.seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.subtab;
+      document.querySelectorAll('.seg-btn').forEach((b) => {
+        const active = b.dataset.subtab === target;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('.subpanel').forEach((p) => {
+        p.classList.toggle('active', p.id === `subpanel-${target}`);
+      });
+    });
+  });
+}
+
+// ---------------- Swipeable Mobile Bottom Sheet (peek / half / full) ----------------
+function setSheetSnap(snap) {
+  const sheet = document.getElementById('map-sheet');
+  if (!sheet) return;
+  state.sheetSnap = snap;
+  sheet.style.transform = '';
+  sheet.classList.remove('state-peek', 'state-half', 'state-full');
+  sheet.classList.add(`state-${snap}`);
+  document.querySelectorAll('.snap-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.snap === snap);
+  });
+}
+
+function initBottomSheet() {
+  const sheet = document.getElementById('map-sheet');
+  const handle = document.getElementById('sheet-handle-zone');
+  if (!sheet || !handle) return;
+
+  document.querySelectorAll('.snap-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSheetSnap(btn.dataset.snap);
+    });
+  });
+
+  let startY = 0;
+  let startTranslate = 0;
+  let dragging = false;
+  let moved = false;
+
+  const getSnapOffsetPx = (snap) => {
+    const h = sheet.getBoundingClientRect().height || 500;
+    if (snap === 'full') return 0;
+    if (snap === 'half') return h * 0.44;
+    return Math.max(0, h - 134);
+  };
+
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.snap-btn')) return;
+    dragging = true;
+    moved = false;
+    startY = e.clientY;
+    startTranslate = getSnapOffsetPx(state.sheetSnap);
+    sheet.classList.add('dragging');
+    handle.setPointerCapture(e.pointerId);
+  });
+
+  handle.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) moved = true;
+    const maxOffset = getSnapOffsetPx('peek');
+    const next = Math.max(0, Math.min(maxOffset, startTranslate + dy));
+    sheet.style.transform = `translateY(${next}px)`;
+  });
+
+  const finishDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.classList.remove('dragging');
+    if (!moved) {
+      const nextOrder = { peek: 'half', half: 'full', full: 'peek' };
+      setSheetSnap(nextOrder[state.sheetSnap] || 'half');
+      return;
+    }
+    const dy = e.clientY - startY;
+    const current = startTranslate + dy;
+    const offsets = [
+      { snap: 'full', px: getSnapOffsetPx('full') },
+      { snap: 'half', px: getSnapOffsetPx('half') },
+      { snap: 'peek', px: getSnapOffsetPx('peek') },
+    ];
+    offsets.sort((a, b) => Math.abs(a.px - current) - Math.abs(b.px - current));
+    setSheetSnap(offsets[0].snap);
+  };
+
+  handle.addEventListener('pointerup', finishDrag);
+  handle.addEventListener('pointercancel', finishDrag);
+  handle.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const nextOrder = { peek: 'half', half: 'full', full: 'peek' };
+      setSheetSnap(nextOrder[state.sheetSnap] || 'half');
+    }
+  });
+}
+
+// ---------------- Detail Card Renderers ----------------
+function renderHotspotDetailHTML(h) {
+  return `
+    <div class="spot-meta-row">
+      <span class="pill pill-teal">${esc(h.zone)}</span>
+      <span class="pill pill-amber">${esc(h.access)}</span>
+    </div>
+    <p class="spot-fact"><strong>Best Tide:</strong> ${esc(h.best_tide)}</p>
+    <p class="spot-fact"><strong>Target Species:</strong> ${esc(h.species)}</p>
+    <p class="spot-fact"><strong>Recommended Bait:</strong> ${esc(h.best_bait)}</p>
+    <div class="spot-tip">${esc(h.tip)}</div>
+    <div class="action-row">
+      <a class="btn-primary" href="${gmDir(h.lat, h.lon)}" target="_blank" rel="noopener noreferrer">Navigate in Google Maps</a>
+      <a class="btn-secondary" href="${gmPano(h.lat, h.lon)}" target="_blank" rel="noopener noreferrer">Street View</a>
+    </div>
+  `;
+}
+
+function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUrl, extraLabel }) {
+  const sheetKicker = document.getElementById('sheet-kicker');
+  const sheetTitle = document.getElementById('sheet-title');
+  const sheetContent = document.getElementById('sheet-card-content');
+  const desktopDetail = document.getElementById('desktop-hotspot-detail');
+
+  const html = `
+    <div class="spot-meta-row"><span class="pill pill-teal">${esc(kicker)}</span></div>
+    ${facts.map(([k, v]) => `<p class="spot-fact"><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('')}
+    ${note ? `<div class="spot-tip">${esc(note)}</div>` : ''}
+    <div class="action-row">
+      ${Number.isFinite(lat) && Number.isFinite(lon)
+        ? `<a class="btn-primary" href="${gmDir(lat, lon)}" target="_blank" rel="noopener noreferrer">Navigate in Google Maps</a>`
+        : ''}
+      ${extraUrl
+        ? `<a class="btn-secondary" href="${safeUrl(extraUrl)}" target="_blank" rel="noopener noreferrer">${esc(extraLabel || 'Official Info')}</a>`
+        : ''}
+    </div>
+  `;
+
+  if (sheetKicker) sheetKicker.textContent = kicker;
+  if (sheetTitle) sheetTitle.textContent = title;
+  if (sheetContent) sheetContent.innerHTML = html;
+  if (desktopDetail) {
+    desktopDetail.innerHTML = `<h3 style="margin-top:0;">${esc(title)}</h3>${html}`;
+  }
+  if (window.innerWidth < 1024 && state.sheetSnap === 'peek') {
+    setSheetSnap('half');
+  }
+}
+
+function selectHotspot(idx, { panMap = true, openHalf = false } = {}) {
+  const hotspots = state.data?.hotspots || [];
+  const h = hotspots[idx];
+  if (!h) return;
+  state.selectedHotspotIdx = idx;
+
+  const sheetKicker = document.getElementById('sheet-kicker');
+  const sheetTitle = document.getElementById('sheet-title');
+  const sheetContent = document.getElementById('sheet-card-content');
+  const desktopDetail = document.getElementById('desktop-hotspot-detail');
+
+  const detailHtml = renderHotspotDetailHTML(h);
+  if (sheetKicker) sheetKicker.textContent = `${h.zone} • HOTSPOT #${idx + 1}`;
+  if (sheetTitle) sheetTitle.textContent = h.name;
+  if (sheetContent) sheetContent.innerHTML = detailHtml;
+  if (desktopDetail) {
+    desktopDetail.innerHTML = `<h3 style="margin-top:0;">${esc(h.name)}</h3>${detailHtml}`;
+  }
+
+  document.querySelectorAll('.mini-spot-btn').forEach((btn) => {
+    btn.classList.toggle('active', Number(btn.dataset.idx) === idx);
+  });
+
+  if (panMap && state.map) {
+    state.map.flyTo([h.lat, h.lon], Math.max(state.map.getZoom(), 13), { duration: 0.55 });
+  }
+  if (openHalf && window.innerWidth < 1024) {
+    setSheetSnap('half');
+  }
+}
+
+function renderHotspotLists(query = '') {
+  const q = query.trim().toLowerCase();
+  const hotspots = state.data?.hotspots || [];
+  const filtered = hotspots
+    .map((h, idx) => ({ h, idx }))
+    .filter(({ h }) => !q || `${h.name} ${h.zone} ${h.access} ${h.species} ${h.best_tide} ${h.best_bait}`.toLowerCase().includes(q));
+
+  const markup = filtered.map(({ h, idx }) => `
+    <button type="button" class="mini-spot-btn ${idx === state.selectedHotspotIdx ? 'active' : ''}" data-idx="${idx}">
+      <span class="mini-spot-name">${esc(h.name)}</span>
+      <span class="mini-spot-meta">${esc(h.zone)} • ${esc(h.best_tide)}</span>
+    </button>
+  `).join('') || '<p class="muted-copy">No matching hotspots.</p>';
+
+  ['mobile-hotspot-list', 'desktop-hotspot-list'].forEach((id) => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    container.innerHTML = markup;
+    container.querySelectorAll('.mini-spot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectHotspot(Number(btn.dataset.idx), { panMap: true, openHalf: true });
+      });
+    });
+  });
+}
+
+// ---------------- Focus-Preserving Map Layer Controls & Lazy Bonus GIS Loaders ----------------
+function mountLayerControls() {
+  if (state.layersMounted) return;
+  const groups = [...new Set(LAYER_CONFIG.map((l) => l.group))];
+  const buildHTML = (prefix) => groups.map((groupName) => {
+    const items = LAYER_CONFIG.filter((l) => l.group === groupName);
+    return `
+      <div class="layer-group-label">${esc(groupName)}</div>
+      ${items.map((l) => `
+        <label class="layer-toggle">
+          <span class="layer-toggle-left">
+            <input type="checkbox" data-layer-id="${esc(l.id)}" id="${esc(prefix)}-${esc(l.id)}" ${state.layerActive[l.id] ? 'checked' : ''} />
+            <span class="dot" style="background:${esc(l.color)}"></span>
+            <span>${esc(l.label)}</span>
+          </span>
+          <span class="layer-count" data-layer-count="${esc(l.id)}">${esc(state.layerCounts[l.id])}</span>
+        </label>
+      `).join('')}
+    `;
+  }).join('');
+
+  ['mobile-layers-mount', 'desktop-layers-mount'].forEach((mountId) => {
+    const el = document.getElementById(mountId);
+    if (!el) return;
+    el.innerHTML = buildHTML(mountId);
+    el.querySelectorAll('input[data-layer-id]').forEach((input) => {
+      input.addEventListener('change', (e) => toggleMapLayer(e.target.dataset.layerId, e.target.checked));
+    });
+  });
+
+  state.layersMounted = true;
+  updateLayerControlsInPlace();
+}
+
+function updateLayerControlsInPlace() {
+  if (!state.layersMounted) {
+    mountLayerControls();
+    return;
+  }
+
+  const activeCount = Object.values(state.layerActive).filter(Boolean).length;
+  const mobileBadge = document.getElementById('mobile-layer-count');
+  const desktopStatus = document.getElementById('desktop-layer-status');
+  if (mobileBadge) mobileBadge.textContent = String(activeCount);
+  if (desktopStatus) desktopStatus.textContent = `${activeCount} active`;
+
+  document.querySelectorAll('input[data-layer-id]').forEach((input) => {
+    const id = input.dataset.layerId;
+    if (id in state.layerActive && input.checked !== Boolean(state.layerActive[id])) {
+      input.checked = Boolean(state.layerActive[id]);
+    }
+  });
+
+  document.querySelectorAll('[data-layer-count]').forEach((badge) => {
+    const id = badge.dataset.layerCount;
+    if (id in state.layerCounts) {
+      badge.textContent = String(state.layerCounts[id]);
+    }
+  });
+}
+
+async function toggleMapLayer(layerId, enabled) {
+  state.layerActive[layerId] = enabled;
+  updateLayerControlsInPlace();
+
+  const lg = state.layers[layerId];
+  if (!lg || !state.map) return;
+
+  if (!enabled) {
+    state.map.removeLayer(lg);
+    return;
+  }
+
+  lg.addTo(state.map);
+
+  if (layerId === 'reefs' && !state.layerLoaded.reefs) {
+    await loadReefsLayer();
+  } else if (layerId === 'speedZones' && !state.layerLoaded.speedZones) {
+    await loadSpeedZonesLayer();
+  } else if (layerId === 'algalBlooms' && !state.layerLoaded.algalBlooms) {
+    await loadAlgalBloomsLayer();
+  }
+}
+
+async function loadReefsLayer() {
+  state.layerCounts.reefs = '...';
+  updateLayerControlsInPlace();
+  try {
+    const res = await fetch('/api/layers/reefs');
+    if (!res.ok) throw new Error('Offline');
+    const data = await res.json();
+    const lg = state.layers.reefs;
+    lg.clearLayers();
+    (data.reefs || []).forEach((r) => {
+      L.circleMarker([r.lat, r.lon], {
+        radius: 6.5,
+        color: '#FFFFFF',
+        weight: 1.5,
+        fillColor: '#A78BFA',
+        fillOpacity: 0.9,
+      })
+        .on('click', () => {
+          const facts = [
+            ['County', r.county || 'Duval / NE FL'],
+            ['Depth', r.depth_ft ? `${r.depth_ft} ft` : 'Verify chartplotter'],
+            ['Material', r.material || 'Reef structure'],
+            ['Coordinates', `${r.lat.toFixed(4)}, ${r.lon.toFixed(4)}`],
+          ];
+          if (r.relief_ft) facts.splice(2, 0, ['Relief', `${r.relief_ft} ft`]);
+          renderCustomFeatureCard({
+            kicker: `FWC ARTIFICIAL REEF (${data.source === 'fwc_live' ? 'LIVE GIS' : 'SEED'})`,
+            title: r.name,
+            facts,
+            note: r.deploy_date ? `Deployment date: ${r.deploy_date}` : 'State Reef Fish Angler Designation ($0 FREE) required when targeting snapper/grouper offshore.',
+            lat: r.lat,
+            lon: r.lon,
+          });
+        })
+        .addTo(lg);
+    });
+    state.layerLoaded.reefs = true;
+    state.layerCounts.reefs = String((data.reefs || []).length);
+  } catch {
+    state.layerCounts.reefs = 'off';
+  }
+  updateLayerControlsInPlace();
+}
+
+async function loadSpeedZonesLayer() {
+  state.layerCounts.speedZones = '...';
+  updateLayerControlsInPlace();
+  try {
+    const res = await fetch('/api/layers/speed-zones');
+    if (!res.ok) throw new Error('Offline');
+    const data = await res.json();
+    const lg = state.layers.speedZones;
+    lg.clearLayers();
+    const features = data?.geojson?.features || [];
+    if (features.length) {
+      L.geoJSON(data.geojson, {
+        style: (feature) => {
+          const isManatee = feature?.properties?.zone_source === 'manatee';
+          return {
+            color: isManatee ? '#FB7185' : '#F97316',
+            weight: 2,
+            fillColor: isManatee ? '#FB7185' : '#F97316',
+            fillOpacity: 0.22,
+          };
+        },
+        onEachFeature: (feature, layer) => {
+          const p = feature.properties || {};
+          layer.on('click', () => {
+            renderCustomFeatureCard({
+              kicker: p.zone_source === 'manatee' ? 'FWC MANATEE PROTECTION ZONE' : 'FWC BOATING SAFETY ZONE',
+              title: p.zone_name || 'Restricted Speed Zone',
+              facts: [
+                ['Restriction', p.speed_class || 'Slow Speed / Minimum Wake'],
+                ['Rule Citation', p.citation || 'FAC 68C-22 / 68D-24'],
+                ['Season', p.season || 'Verify posted water markers'],
+              ],
+              note: 'Always obey posted waterway signage; on-water markers supersede GIS approximations.',
+            });
+          });
+        },
+      }).addTo(lg);
+    }
+    state.layerLoaded.speedZones = true;
+    state.layerCounts.speedZones = String(features.length);
+  } catch {
+    state.layerCounts.speedZones = 'off';
+  }
+  updateLayerControlsInPlace();
+}
+
+async function loadAlgalBloomsLayer() {
+  state.layerCounts.algalBlooms = '...';
+  updateLayerControlsInPlace();
+  try {
+    const res = await fetch('/api/layers/algal-blooms');
+    if (!res.ok) throw new Error('Offline');
+    const data = await res.json();
+    const lg = state.layers.algalBlooms;
+    lg.clearLayers();
+    (data.visits || []).forEach((v) => {
+      const detected = /yes|present|bloom/i.test(v.algae_observed || '');
+      L.circleMarker([v.lat, v.lon], {
+        radius: 7,
+        color: '#070D19',
+        weight: 1.5,
+        fillColor: detected ? '#84CC16' : '#64748B',
+        fillOpacity: 0.92,
+      })
+        .on('click', () => {
+          renderCustomFeatureCard({
+            kicker: 'FDEP BLUE-GREEN ALGAL BLOOM VISIT',
+            title: v.site,
+            facts: [
+              ['Algae Observed', v.algae_observed || 'Unknown'],
+              ['Visit Date', v.visit_date || 'Recent'],
+              ['Toxin / Lab Note', v.toxin_info || 'See FDEP dashboard'],
+              ['Dominant Taxon', v.dominant_taxon || 'N/A'],
+            ],
+            note: 'Avoid swimming or water contact where visible blue-green scum or blooms are present.',
+            lat: v.lat,
+            lon: v.lon,
+            extraUrl: 'https://protectingfloridatogether.gov/water-quality-status-dashboard',
+            extraLabel: 'FDEP Dashboard',
+          });
+        })
+        .addTo(lg);
+    });
+    state.layerLoaded.algalBlooms = true;
+    state.layerCounts.algalBlooms = String((data.visits || []).length);
+  } catch {
+    state.layerCounts.algalBlooms = 'off';
+  }
+  updateLayerControlsInPlace();
+}
+
+function renderRampsOnMap(ramps) {
+  const lg = state.layers.ramps;
+  if (!lg) return;
+  lg.clearLayers();
+  ramps.forEach((r) => {
+    L.circleMarker([r.lat, r.lon], {
+      radius: 5.5,
+      color: '#070D19',
+      weight: 1.2,
+      fillColor: '#38BDF8',
+      fillOpacity: 0.92,
+    })
+      .on('click', () => {
+        const facts = [
+          ['Launch Type', r.type || 'Public Launch'],
+          ['Water Type', r.water_type || 'Brackish / Tidal Duval Waters'],
+        ];
+        if (r.lanes !== null && r.lanes !== undefined) facts.push(['Ramp Lanes (FWC)', String(r.lanes)]);
+        if (r.trailer_parking !== null && r.trailer_parking !== undefined) facts.push(['Trailer Parking (FWC)', `${r.trailer_parking} spaces`]);
+        if (r.fee !== null && r.fee !== undefined) facts.push(['Fee Info (FWC)', String(r.fee)]);
+        if (r.hours) facts.push(['Hours', String(r.hours)]);
+        renderCustomFeatureCard({
+          kicker: r.fwc_enriched ? 'COJ + FWC ENRICHED BOAT RAMP' : 'COJ PUBLIC BOAT RAMP / KAYAK LAUNCH',
+          title: r.name,
+          facts,
+          note: r.fwc_enriched
+            ? 'Enriched with FWC Florida Boat Ramp Inventory metadata.'
+            : 'City of Jacksonville public launch access.',
+          lat: r.lat,
+          lon: r.lon,
+        });
+      })
+      .addTo(lg);
+  });
+  state.layerCounts.ramps = String(ramps.length);
+  updateLayerControlsInPlace();
+}
+
+async function enrichRampsInBackground() {
+  if (state.layerLoaded.rampsEnriched) return;
+  try {
+    const res = await fetch('/api/layers/ramps-enriched');
+    if (!res.ok) return;
+    const data = await res.json();
+    if (Array.isArray(data.ramps) && data.ramps.length) {
+      renderRampsOnMap(data.ramps);
+      state.layerLoaded.rampsEnriched = true;
+    }
+  } catch {}
+}
+
+// ---------------- Map Offline Fallback ----------------
+function renderMapOfflineFallback() {
+  const mapEl = document.getElementById('map');
+  if (mapEl) {
+    mapEl.innerHTML = `
+      <div class="map-offline-fallback">
+        <span class="pill pill-amber">OFFLINE MAP MODE</span>
+        <h3>Interactive Map Engine Unavailable Offline</h3>
+        <p>You can still browse all 18 Jacksonville hotspots in the sheet below, check cached 2026 FWC Fish Size/Bag Limits, and view Florida Permit rules.</p>
+      </div>
+    `;
+  }
+  renderHotspotLists('');
+  selectHotspot(0, { panMap: false, openHalf: false });
+}
+
+// ---------------- Initialize Interactive Map ----------------
+function initMap(data) {
+  const map = L.map('map', { zoomControl: true }).setView([30.35, -81.55], 11);
+  state.map = map;
+  updateBasemapTiles();
+
+  state.layers = {
+    hotspots: L.layerGroup().addTo(map),
+    ramps: L.layerGroup().addTo(map),
+    bait: L.layerGroup().addTo(map),
+    usgs: L.layerGroup().addTo(map),
+    reefs: L.layerGroup(),
+    speedZones: L.layerGroup(),
+    algalBlooms: L.layerGroup(),
+  };
+
+  // 18 Hotspots
+  (data.hotspots || []).forEach((h, idx) => {
+    L.circleMarker([h.lat, h.lon], {
+      radius: 8.5,
+      color: '#FFFFFF',
+      weight: 2,
+      fillColor: '#00D4B4',
+      fillOpacity: 0.95,
+    })
+      .on('click', () => selectHotspot(idx, { panMap: false, openHalf: true }))
+      .addTo(state.layers.hotspots);
+  });
+  state.layerCounts.hotspots = String((data.hotspots || []).length);
+
+  // 48 Ramps (base COJ seed immediately, then FWC inventory enrichment in background)
+  renderRampsOnMap(data.ramps || []);
+
+  // 9 Bait Shops
+  (data.baitShops || []).forEach((b) => {
+    L.circleMarker([b.lat, b.lon], {
+      radius: 7,
+      color: '#070D19',
+      weight: 1.4,
+      fillColor: '#F59E0B',
+      fillOpacity: 0.95,
+    })
+      .on('click', () => {
+        renderCustomFeatureCard({
+          kicker: `LOCAL BAIT & TACKLE • ${b.rating}★ (${b.reviews})`,
+          title: b.name,
+          facts: [
+            ['Area', b.area],
+            ['Specialty', b.specialty],
+            ['Address', b.address],
+            ['Phone', b.phone],
+          ],
+          lat: b.lat,
+          lon: b.lon,
+        });
+      })
+      .addTo(state.layers.bait);
+  });
+  state.layerCounts.bait = String((data.baitShops || []).length);
+
+  // 8 USGS Gauges
+  const usgsCoords = Object.entries(data.usgsSeed?.coords || {});
+  usgsCoords.forEach(([id, g]) => {
+    L.circleMarker([g.lat, g.lon], {
+      radius: 6.5,
+      color: '#FFFFFF',
+      weight: 1.5,
+      fillColor: '#F43F5E',
+      fillOpacity: 0.92,
+    })
+      .on('click', () => {
+        renderCustomFeatureCard({
+          kicker: `USGS GAUGE ${id}`,
+          title: g.name,
+          facts: [
+            ['Station ID', id],
+            ['Coordinates', `${g.lat.toFixed(4)}, ${g.lon.toFixed(4)}`],
+          ],
+          note: 'USGS tidal river/creek streamgage. Check the Tides tab for live St. Johns reversing discharge at Main St Bridge (02246500).',
+          lat: g.lat,
+          lon: g.lon,
+          extraUrl: `https://waterdata.usgs.gov/monitoring-location/${encodeURIComponent(id)}/`,
+          extraLabel: 'USGS Live Page',
+        });
+      })
+      .addTo(state.layers.usgs);
+  });
+  state.layerCounts.usgs = String(usgsCoords.length);
+
+  mountLayerControls();
+  renderHotspotLists('');
+  selectHotspot(0, { panMap: false, openHalf: false });
+
+  // Search bindings
+  ['mobile-hotspot-search', 'desktop-hotspot-search'].forEach((id) => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.addEventListener('input', (e) => renderHotspotLists(e.target.value));
+    }
+  });
+
+  // Mobile floating buttons
+  const layersBtn = document.getElementById('mobile-layers-btn');
+  const drawer = document.getElementById('mobile-layers-drawer');
+  const closeDrawer = document.getElementById('close-layers-btn');
+
+  if (layersBtn && drawer) {
+    layersBtn.addEventListener('click', () => {
+      const opening = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !opening);
+      layersBtn.setAttribute('aria-expanded', String(opening));
+    });
+  }
+  if (closeDrawer && drawer && layersBtn) {
+    closeDrawer.addEventListener('click', () => {
+      drawer.classList.add('hidden');
+      layersBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  const resetBtn = document.getElementById('reset-view-btn');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => map.flyTo([30.35, -81.55], 11, { duration: 0.5 }));
+  }
+
+  const locateBtn = document.getElementById('locate-me-btn');
+  if (locateBtn) {
+    locateBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showMapToast('GPS geolocation is not supported by this browser.');
+        return;
+      }
+      showMapToast('Locating your GPS position...', 2500);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          map.flyTo([latitude, longitude], 13, { duration: 0.6 });
+          if (state.userLocationMarker) {
+            state.map.removeLayer(state.userLocationMarker);
+          }
+          state.userLocationMarker = L.circleMarker([latitude, longitude], {
+            radius: 7.5,
+            color: '#FFFFFF',
+            weight: 2,
+            fillColor: '#2563EB',
+            fillOpacity: 1,
+          }).bindPopup('<strong>Your Current Location</strong>').addTo(map).openPopup();
+          showMapToast(`GPS locked: ${latitude.toFixed(4)}, ${longitude.toFixed(4)}`, 2800);
+        },
+        (err) => {
+          const msg = err?.code === 1
+            ? 'GPS permission denied — allow location access in browser settings.'
+            : (err?.code === 3 ? 'GPS timed out — step into open sky and try again.' : 'Unable to determine GPS position right now.');
+          showMapToast(msg, 4500);
+        },
+        { enableHighAccuracy: true, timeout: 9000 }
+      );
+    });
+  }
+
+  enrichRampsInBackground();
+}
+
+// ---------------- Live Marine Conditions, Tides & Backflow ----------------
+function renderFlowSparkline(points) {
+  const box = document.getElementById('flow-sparkline');
+  if (!box) return;
+  const vals = (points || []).map((p) => Number(p.cfs ?? p.value)).filter(Number.isFinite);
+  if (vals.length < 2) {
+    box.innerHTML = '<span class="mono-muted">Waiting for 24-hr discharge series...</span>';
+    return;
+  }
+  const w = 300;
+  const h = 44;
+  const min = Math.min(...vals, 0);
+  const max = Math.max(...vals, 0);
+  const span = (max - min) || 1;
+  const yZero = h - ((0 - min) / span) * (h - 8) - 4;
+  const coords = vals.map((v, i) => {
+    const x = (i / (vals.length - 1)) * w;
+    const y = h - ((v - min) / span) * (h - 8) - 4;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="44" role="img" aria-label="24-hour St. Johns flow sparkline">
+      <line x1="0" y1="${yZero.toFixed(1)}" x2="${w}" y2="${yZero.toFixed(1)}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="4 3" />
+      <polyline fill="none" stroke="var(--teal)" stroke-width="2.2" points="${coords}" />
+    </svg>
+  `;
+}
+
+async function loadMarineConditions() {
+  try {
+    const res = await fetch('/api/live/marine-conditions');
+    if (!res.ok) throw new Error('Offline');
+    const data = await res.json();
+
+    const updated = document.getElementById('marine-updated');
+    if (updated) {
+      updated.textContent = data.source === 'live'
+        ? `Live • cached ${data.ttlMinutes || 15}m`
+        : 'Offline / Seed fallback';
+    }
+
+    const banner = document.getElementById('nws-advisory-banner');
+    if (banner) {
+      const nws = data.nws || {};
+      if (nws.alerts && nws.alerts.length > 0) {
+        banner.className = 'advisory-banner advisory-warn';
+        banner.innerHTML = `<strong>⚠ NWS AMZ452 ADVISORY:</strong> ${esc(nws.alerts[0].event)} — ${esc(nws.alerts[0].headline || 'Use caution on coastal & inlet waters.')}`;
+      } else if (nws.live) {
+        banner.className = 'advisory-banner advisory-clear';
+        banner.innerHTML = `<strong>✓ NWS AMZ452 Clear:</strong> No active coastal marine advisories for Jacksonville / Mayport (0–20 nm).`;
+      } else {
+        banner.className = 'advisory-banner';
+        banner.innerHTML = `<strong>NWS AMZ452:</strong> Live advisory feed unavailable right now—check VHF Ch 16 / NOAA Weather Radio before heading offshore.`;
+      }
+    }
+
+    const mp = data.mayport || {};
+    const buoy = data.buoy || {};
+
+    const wt = mp.waterTempF ?? buoy.waterTempF;
+    document.getElementById('m-water-temp').textContent = wt !== null && wt !== undefined ? `${wt.toFixed(1)}°F` : 'N/A';
+
+    document.getElementById('m-wind').textContent = mp.windSpeedKt !== null && mp.windSpeedKt !== undefined
+      ? `${mp.windSpeedKt.toFixed(1)} kt ${mp.windDirCard || ''}`.trim()
+      : 'N/A';
+    document.getElementById('m-wind-gust').textContent = mp.windGustKt !== null && mp.windGustKt !== undefined
+      ? `Gusts ${mp.windGustKt.toFixed(1)} kt`
+      : 'NOAA Mayport 8720218';
+
+    document.getElementById('m-pressure').textContent = mp.pressureMb !== null && mp.pressureMb !== undefined
+      ? `${mp.pressureMb.toFixed(1)} mb`
+      : 'N/A';
+
+    document.getElementById('m-swell').textContent = buoy.swellFt !== null && buoy.swellFt !== undefined
+      ? `${buoy.swellFt} ft`
+      : 'N/A';
+    document.getElementById('m-swell-meta').textContent = buoy.periodSec
+      ? `${buoy.periodSec}s period • ${buoy.waveDirCard || '—'} (${buoy.source === 'ndbc_live' ? 'Live' : 'Seed'})`
+      : 'NDBC Buoy 41117';
+  } catch {
+    const updated = document.getElementById('marine-updated');
+    if (updated) updated.textContent = 'Offline — live telemetry paused';
+  }
+}
+
+async function loadBackflow() {
+  try {
+    const res = await fetch('/api/live/backflow');
+    if (!res.ok) throw new Error('Offline');
+    const bf = await res.json();
+    const statusEl = document.getElementById('live-flow-status');
+    const badgeEl = document.getElementById('backflow-badge');
+    if (statusEl) {
+      statusEl.textContent = bf.latest_cfs !== null && bf.latest_cfs !== undefined
+        ? `${Number(bf.latest_cfs).toLocaleString()} cfs — ${bf.direction}`
+        : `${bf.direction}`;
+    }
+    if (badgeEl) {
+      badgeEl.textContent = bf.source === 'usgs_live' ? 'USGS LIVE' : 'SEED FALLBACK';
+    }
+    renderFlowSparkline(bf.recent_points || []);
+  } catch {
+    const badgeEl = document.getElementById('backflow-badge');
+    if (badgeEl) badgeEl.textContent = 'OFFLINE';
+  }
+}
+
+async function loadTides(stationId = '8720218') {
+  state.tidesLoadedStation = stationId;
+  const listEl = document.getElementById('noaa-tides-list');
+  const subEl = document.getElementById('tide-station-subtitle');
+  if (subEl) subEl.textContent = STATION_LABELS[stationId] || `NOAA Station ${stationId}`;
+  if (listEl) listEl.innerHTML = '<div class="muted-copy">Loading NOAA tide predictions...</div>';
+
+  document.querySelectorAll('.chip-btn[data-station]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.station === stationId);
+  });
+
+  try {
+    const res = await fetch(`/api/live/tides?station=${encodeURIComponent(stationId)}`);
+    if (!res.ok) throw new Error('Offline');
+    const td = await res.json();
+    const preds = (td.predictions && td.predictions.length)
+      ? td.predictions.slice(0, 8)
+      : (td.fallback?.predictions || []).slice(0, 8);
+
+    if (!preds.length) {
+      listEl.innerHTML = '<div class="muted-copy">No tide predictions available offline.</div>';
+      return;
+    }
+
+    listEl.innerHTML = preds.map((p) => {
+      const isHigh = p.type === 'H';
+      const isLow = p.type === 'L';
+      const label = isHigh ? 'HIGH TIDE' : (isLow ? 'LOW TIDE' : 'LEVEL');
+      const cls = isHigh ? 'tide-type-h' : (isLow ? 'tide-type-l' : '');
+      return `
+        <div class="tide-row">
+          <span class="${cls}">${esc(label)}</span>
+          <span class="mono-badge">${esc(p.t)}</span>
+          <span><strong>${esc(Number(p.v).toFixed(2))} ft</strong> MLLW</span>
+        </div>
+      `;
+    }).join('');
+  } catch {
+    if (listEl) listEl.innerHTML = '<div class="muted-copy">Offline — tide predictions will refresh when back in signal.</div>';
+  }
+}
+
+// ---------------- Render Fish Guide, Permits, Bait & Bonus Datasets ----------------
+function renderFishGuide(fishList, query = '') {
+  const q = query.trim().toLowerCase();
+  const rows = (fishList || []).filter((f) =>
+    !q || `${f.species} ${f.region} ${f.size_limit} ${f.best_bait} ${f.notes}`.toLowerCase().includes(q)
+  );
+
+  const countEl = document.getElementById('fish-count');
+  if (countEl) countEl.textContent = `${rows.length} species`;
+
+  const cardsEl = document.getElementById('fish-cards');
+  if (cardsEl) {
+    cardsEl.innerHTML = rows.map((f) => `
+      <article class="card">
+        <span class="pill pill-teal">${esc(f.region || 'NE Florida')}</span>
+        <h3>${esc(f.species)}</h3>
+        <div class="fish-card-specs">
+          <div class="spec-box">
+            <span class="spec-label">Size / Slot</span>
+            <span class="spec-val">${esc(f.size_limit)}</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Daily Bag</span>
+            <span class="spec-val">${esc(f.bag_limit)}</span>
+          </div>
+        </div>
+        <p class="spot-fact"><strong>Season:</strong> ${esc(f.season)}</p>
+        <p class="spot-fact"><strong>Best Local Bait:</strong> ${esc(f.best_bait)}</p>
+        <p class="muted-copy">${esc(f.notes)}</p>
+        <div class="action-row">
+          <a class="btn-secondary" href="${safeUrl(f.url)}" target="_blank" rel="noopener noreferrer">Official FWC Rule ↗</a>
+        </div>
+      </article>
+    `).join('') || '<p class="muted-copy">No matching species found.</p>';
+  }
+
+  const tbody = document.getElementById('fish-tbody');
+  if (tbody) {
+    tbody.innerHTML = rows.map((f) => `
+      <tr>
+        <td><strong>${esc(f.species)}</strong><div class="muted-copy" style="margin-top:3px;">${esc(f.notes)}</div></td>
+        <td><span class="mono-badge">${esc(f.size_limit)}</span></td>
+        <td>${esc(f.bag_limit)}</td>
+        <td>${esc(f.season)}</td>
+        <td>${esc(f.best_bait)}</td>
+        <td><a href="${safeUrl(f.url)}" target="_blank" rel="noopener noreferrer">FWC Rules</a></td>
+      </tr>
+    `).join('');
+  }
+}
+
+function renderPermits(permits) {
+  const grid = document.getElementById('permits-grid');
+  if (!grid) return;
+  grid.innerHTML = (permits || []).map((p) => `
+    <article class="card">
+      <span class="pill ${/\$0\.00|FREE/i.test(p.cost) ? 'pill-teal' : 'pill-amber'}">${esc(p.cost)}</span>
+      <h3>${esc(p.license)}</h3>
+      <p>${esc(p.who_needs_it)}</p>
+      <div class="action-row">
+        <a class="btn-primary" href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">GoOutdoorsFlorida.com ↗</a>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderBaitShops(shops) {
+  const grid = document.getElementById('bait-grid');
+  if (!grid) return;
+  grid.innerHTML = (shops || []).map((b) => `
+    <article class="card">
+      <span class="pill pill-amber">${esc(b.rating)}★ (${esc(b.reviews)}) • ${esc(b.area)}</span>
+      <h3>${esc(b.name)}</h3>
+      <p>${esc(b.specialty)}</p>
+      <p class="muted-copy">${esc(b.address)} • ${esc(b.phone)}</p>
+      <div class="action-row">
+        <a class="btn-primary" href="${gmDir(b.lat, b.lon)}" target="_blank" rel="noopener noreferrer">Navigate in Google Maps</a>
+        <a class="btn-secondary" href="tel:${esc(String(b.phone || '').replace(/[^0-9+]/g, ''))}">Call Shop</a>
+      </div>
+    </article>
+  `).join('');
+}
+
+function renderBonusDatasets(datasets) {
+  const el = document.getElementById('bonus-datasets-list');
+  if (!el) return;
+  el.innerHTML = (datasets || []).map((d) => `
+    <div class="dataset-item">
+      <strong>${esc(d.name)}</strong>
+      <span class="mono-muted">${esc(d.type)} • ${esc(d.cost)}</span>
+      <p>${esc(d.use_case)}</p>
+    </div>
+  `).join('');
+}
+
+// ---------------- App Bootstrap ----------------
+async function bootstrap() {
+  initPWA();
+  initThemeToggle();
+  initTabs();
+  initBottomSheet();
+
+  // Fetch bootstrap + dedicated offline-cached guides
+  let boot = null;
+  try {
+    const res = await fetch('/api/bootstrap');
+    if (!res.ok) throw new Error('Offline');
+    boot = await res.json();
+  } catch {
+    boot = { hotspots: [], ramps: [], baitShops: [], fishGuide: [], permits: [], usgsSeed: { coords: {} }, bonusDatasets: [] };
+  }
+
+  // Ensure Fish Guide & Permits resolve cleanly from offline-cached JSON endpoints even if bootstrap failed
+  if (!boot.fishGuide?.length) {
+    try {
+      const r = await fetch('/data/fish_guide_2026.json');
+      if (r.ok) boot.fishGuide = await r.json();
+    } catch {}
+  }
+  if (!boot.permits?.length) {
+    try {
+      const r = await fetch('/data/permits_2026.json');
+      if (r.ok) boot.permits = await r.json();
+    } catch {}
+  }
+
+  state.data = boot;
+
+  // Render offline-critical guides & directories BEFORE initializing Leaflet
+  renderFishGuide(boot.fishGuide || []);
+  renderPermits(boot.permits || []);
+  renderBaitShops(boot.baitShops || []);
+  renderBonusDatasets(boot.bonusDatasets || []);
+
+  const fishSearch = document.getElementById('fish-search');
+  if (fishSearch) {
+    fishSearch.addEventListener('input', (e) => renderFishGuide(boot.fishGuide || [], e.target.value));
+  }
+
+  document.querySelectorAll('.chip-btn[data-station]').forEach((btn) => {
+    btn.addEventListener('click', () => loadTides(btn.dataset.station));
+  });
+
+  if (typeof L !== 'undefined') {
+    initMap(boot);
+  } else {
+    renderMapOfflineFallback();
+  }
+
+  // Load live telemetry non-blocking
+  loadMarineConditions();
+  loadBackflow();
+  loadTides('8720218');
+}
+
+bootstrap();

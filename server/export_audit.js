@@ -1,0 +1,109 @@
+/**
+ * DuvalWaters Audit Snapshot Exporter (`npm run export-audit`)
+ * Builds exports/DuvalWaters_Audit_Snapshot_YYYYMMDD.zip containing:
+ *   server/, public/, data/, docs/, package.json, .env.example, README.md
+ * Strictly excludes: node_modules/, .env, *.db, *.db-wal, *.db-shm, exports/
+ */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const EXPORTS_DIR = path.join(ROOT, 'exports');
+
+const INCLUDE_ITEMS = [
+  'server',
+  'public',
+  'data',
+  'docs',
+  'package.json',
+  '.env.example',
+  'README.md',
+];
+
+const FORBIDDEN_PATTERNS = [
+  /(^|[\\/])node_modules([\\/]|$)/i,
+  /(^|[\\/])\.env$/i,
+  /\.db(-wal|-shm)?$/i,
+  /(^|[\\/])exports([\\/]|$)/i,
+];
+
+function isForbidden(relPath) {
+  return FORBIDDEN_PATTERNS.some((rx) => rx.test(relPath));
+}
+
+async function copyFiltered(src, dst, rootBase) {
+  const rel = path.relative(rootBase, src);
+  if (rel && isForbidden(rel)) return 0;
+
+  const stat = await fs.stat(src);
+  if (stat.isDirectory()) {
+    await fs.mkdir(dst, { recursive: true });
+    let count = 0;
+    const entries = await fs.readdir(src);
+    for (const entry of entries) {
+      count += await copyFiltered(path.join(src, entry), path.join(dst, entry), rootBase);
+    }
+    return count;
+  }
+
+  await fs.mkdir(path.dirname(dst), { recursive: true });
+  await fs.copyFile(src, dst);
+  return 1;
+}
+
+async function main() {
+  const now = new Date();
+  const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+  const zipName = `DuvalWaters_Audit_Snapshot_${ymd}.zip`;
+  const zipPath = path.join(EXPORTS_DIR, zipName);
+
+  await fs.mkdir(EXPORTS_DIR, { recursive: true });
+  const stageRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'duvalwaters-audit-'));
+  const stageProject = path.join(stageRoot, 'DuvalWaters');
+  await fs.mkdir(stageProject, { recursive: true });
+
+  let fileCount = 0;
+  try {
+    for (const item of INCLUDE_ITEMS) {
+      const src = path.join(ROOT, item);
+      try {
+        await fs.access(src);
+      } catch {
+        continue;
+      }
+      fileCount += await copyFiltered(src, path.join(stageProject, item), ROOT);
+    }
+
+    await fs.rm(zipPath, { force: true });
+
+    if (process.platform === 'win32') {
+      const psScript = [
+        "$ProgressPreference = 'SilentlyContinue'",
+        'Add-Type -AssemblyName System.IO.Compression.FileSystem',
+        `[System.IO.Compression.ZipFile]::CreateFromDirectory('${stageProject.replace(/'/g, "''")}', '${zipPath.replace(/'/g, "''")}')`,
+      ].join('; ');
+      execFileSync(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', psScript],
+        { stdio: 'inherit' }
+      );
+    } else {
+      execFileSync('zip', ['-r', zipPath, '.'], { cwd: stageProject, stdio: 'inherit' });
+    }
+
+    const stat = await fs.stat(zipPath);
+    console.log(`Audit snapshot created: ${zipPath}`);
+    console.log(`Files archived: ${fileCount} | Size: ${(stat.size / 1024).toFixed(1)} KB`);
+  } finally {
+    await fs.rm(stageRoot, { recursive: true, force: true });
+  }
+}
+
+main().catch((err) => {
+  console.error('Audit export failed:', err);
+  process.exit(1);
+});

@@ -1,0 +1,200 @@
+[
+  {
+    "name": "Mayport Jetties (St. Johns Inlet)",
+    "zone": "Inlet / Rocks",
+    "access": "Boat / Shore (Huguenot)",
+    "species": "Bull Redfish, Sheepshead, Flounder, Black Drum, Tarpon, Bluefish",
+    "best_tide": "Last 2 hrs Incoming & First 2 hrs Outgoing",
+    "best_bait": "Live shrimp, blue crab quarters, fiddler crabs, mud minnows",
+    "tip": "Heavy tidal rip\u2014use 1-3 oz knocker or Carolina rigs along rock eddies.",
+    "lat": 30.3985,
+    "lon": -81.3945
+  },
+  {
+    "name": "Sisters Creek & ICW Confluence",
+    "zone": "Tidal Creek / Marsh",
+    "access": "Boat / Kayak",
+    "species": "Redfish, Spotted Seatrout, Flounder, Sheepshead",
+    "best_tide": "Outgoing (draining marsh flats)",
+    "best_bait": "Live shrimp under popping cork, 3-inch paddle tails, mud minnows",
+    "tip": "Classic Timucuan creek mouths dump baitfish on the falling tide.",
+    "lat": 30.4042,
+    "lon": -81.4545
+  },
+  {
+    "name": "Clapboard Creek",
+    "zone": "Tidal Creek / Oyster Bars",
+    "access": "Kayak / Shallow Boat",
+    "species": "Slot Redfish, Seatrout, Flounder",
+    "best_tide": "Low-to-Incoming & Last of Outgoing",
+    "best_bait": "Gulp Swimming Mullet on 1/8 oz jighead, live mud minnows",
+    "tip": "Work exposed oyster edges and feeder creek mouths near Heckscher Dr.",
+    "lat": 30.415,
+    "lon": -81.503
+  },
+  {
+    "name": "Browns Creek & Heckscher Dock",
+    "zone": "Tidal Creek",
+    "access": "Kayak / Boat / Pier",
+    "species": "Redfish, Black Drum, Trout, Sheepshead",
+    "best_tide": "Moving Incoming or Outgoing",
+    "best_bait": "Live shrimp, fiddler crabs, cut mullet",
+    "tip": "Easy launch & bait right at Browns Creek Fish Camp.",
+    "lat": 30.419,
+    "lon": -81.519
+  },
+  {
+    "name": "Fort George Inlet & Huguenot Flats",
+    "zone": "Inlet / Sandbar",
+    "access": "Shore / Kayak / Boat",
+    "species": "Redfish, Whiting, Pompano, Flounder, Trout",
+    "best_tide": "Incoming Tide (clean ocean water)",
+    "best_bait": "Sand fleas, fresh dead shrimp, topwater plugs at dawn",
+    "tip": "Watch shifting sandbars and strong incoming surge at the inlet mouth.",
+    "lat": 30.4275,
+    "lon": -81.407
+  },
+  {
+    "name": "Nassau Sound & George Crady Fishing Pier",
+    "zone": "Sound / Bridge Pier",
+    "access": "Shore / Pier / Kayak",
+    "species": "Whiting, Redfish, Black Drum, Sheepshead, Tarpon (Summer)",
+    "best_tide": "Outgoing & Slack-to-Incoming",
+    "best_bait": "Fresh dead shrimp, fiddler crabs, cut mullet",
+    "tip": "One of NE Florida's best pedestrian-only bridge fishing piers (small park fee).",
+    "lat": 30.5145,
+    "lon": -81.454
+  },
+  {
+    "name": "Mill Cove",
+    "zone": "Backwater Bay / Flats",
+    "access": "Kayak / Flats Boat",
+    "species": "Redfish, Spotted Seatrout, Flounder",
+    "best_tide": "High Incoming (flooding grass) & Early Outgoing",
+    "best_bait": "Popping cork + live shrimp, gold spoons, soft plastics",
+    "tip": "Sheltered from St. Johns ship wakes\u2014watch shallow shoals at low tide.",
+    "lat": 30.3715,
+    "lon": -81.5535
+  },
+  {
+    "name": "Dames Point Bridge Pilings",
+    "zone": "Main River Channel",
+    "access": "Boat",
+    "species": "Bull Redfish, Sheepshead, Black Drum, Mangrove Snapper",
+    "best_tide": "Slowing Current near Tide Change",
+    "best_bait": "Fiddler crabs, cut blue crab, heavy jigheads",
+    "tip": "Massive current rips\u2014anchor up-current or use spot-lock trolling motor.",
+    "lat": 30.3858,
+    "lon": -81.5572
+  },
+  {
+    "name": "Trout River & Zoo Parkway Bridges",
+    "zone": "Tributary River",
+    "access": "Boat / Kayak / Shore",
+    "species": "Seatrout, Redfish, Black Drum, Croaker, Catfish",
+    "best_tide": "Outgoing Tide",
+    "best_bait": "Live shrimp, MirrOlure MirrOdines, paddle tails",
+    "tip": "Protected winter warm-water refuge when ocean winds howl.",
+    "lat": 30.4055,
+    "lon": -81.652
+  },
+  {
+    "name": "Broward River",
+    "zone": "Tidal Tributary",
+    "access": "Kayak / Small Boat",
+    "species": "Redfish, Seatrout, Largemouth Bass (upper)",
+    "best_tide": "Low-to-Incoming",
+    "best_bait": "Jigheads, jerkbaits, live shrimp",
+    "tip": "Brackish transition zone\u2014saltwater species lower, bass upriver.",
+    "lat": 30.427,
+    "lon": -81.6225
+  },
+  {
+    "name": "Dutton Island Preserve (ICW)",
+    "zone": "Intracoastal Marsh",
+    "access": "Kayak / Shore Pier",
+    "species": "Redfish, Flounder, Seatrout, Sheepshead",
+    "best_tide": "Outgoing Tide",
+    "best_bait": "Live mud minnows, 3-inch paddletails, shrimp",
+    "tip": "Top beginner-friendly kayak launch and shaded fishing piers in Atlantic Beach.",
+    "lat": 30.3482,
+    "lon": -81.4258
+  },
+  {
+    "name": "Castaway Island Preserve (ICW)",
+    "zone": "Intracoastal Marsh",
+    "access": "Kayak / Shore",
+    "species": "Redfish, Flounder, Trout, Black Drum",
+    "best_tide": "Last 2 hrs Outgoing",
+    "best_bait": "Live shrimp, Gulp shrimp, fiddler crabs",
+    "tip": "Great kayak access right off San Pablo Rd with oyster creek drains.",
+    "lat": 30.2952,
+    "lon": -81.4342
+  },
+  {
+    "name": "Jacksonville Beach Fishing Pier",
+    "zone": "Atlantic Ocean Pier",
+    "access": "Pier (Fee)",
+    "species": "Whiting, Pompano, Spanish Mackerel, Redfish, Sheepshead, Kingfish",
+    "best_tide": "Incoming High Tide",
+    "best_bait": "Sand fleas, fresh shrimp, Fishbites, Got-Cha plugs",
+    "tip": "No saltwater license needed on licensed public piers\u2014verify pier pass at gate.",
+    "lat": 30.294,
+    "lon": -81.3878
+  },
+  {
+    "name": "Main Street & Acosta Bridge Pilings",
+    "zone": "Downtown St. Johns",
+    "access": "Boat / Riverwalk Shore",
+    "species": "Redfish, Black Drum, Sheepshead, Spotted Seatrout, Croaker",
+    "best_tide": "1.5\u20132 hrs AFTER Mayport tide change",
+    "best_bait": "Shrimp, fiddler crabs, 1/4\u20131/2 oz jigs",
+    "tip": "Tide lags Mayport by ~2 hours here\u2014check USGS 02246500 backflow before casting.",
+    "lat": 30.3235,
+    "lon": -81.6585
+  },
+  {
+    "name": "Ortega River & Cedar River Confluence",
+    "zone": "Brackish Tributary",
+    "access": "Kayak / Boat / Shore",
+    "species": "Redfish, Seatrout, Speckled Perch, Largemouth Bass, Striper",
+    "best_tide": "2.5\u20133 hrs AFTER Mayport tide change",
+    "best_bait": "Live shrimp, lipless crankbaits, soft plastics",
+    "tip": "Classic brackish mix\u2014docks and bridge fenders hold fish year-round.",
+    "lat": 30.2735,
+    "lon": -81.7165
+  },
+  {
+    "name": "Goodbys Creek",
+    "zone": "Urban Tidal Creek",
+    "access": "Boat / Kayak",
+    "species": "Redfish, Trout, Croaker, Bass",
+    "best_tide": "Outgoing Tide",
+    "best_bait": "Live shrimp, paddle tails",
+    "tip": "Easy public ramp off San Jose Blvd; fish docks and creek bends.",
+    "lat": 30.2195,
+    "lon": -81.6225
+  },
+  {
+    "name": "Julington Creek & Mandarin Point",
+    "zone": "Wide Tidal Creek",
+    "access": "Boat / Kayak / Shore",
+    "species": "Largemouth Bass, Redfish (dry periods), Catfish, Bream",
+    "best_tide": "Moving Incoming/Outgoing (3+ hr lag)",
+    "best_bait": "Live shiners, worms, crankbaits, shrimp",
+    "tip": "Great freshwater/brackish crossover\u2014check salinity after dry spells.",
+    "lat": 30.1325,
+    "lon": -81.6375
+  },
+  {
+    "name": "Arlington River & Pottsburg Creek",
+    "zone": "Urban Tributary",
+    "access": "Boat / Kayak",
+    "species": "Redfish, Seatrout, Black Drum, Flounder",
+    "best_tide": "Outgoing Tide",
+    "best_bait": "Live shrimp, mud minnows, jigheads",
+    "tip": "Launch at Arlington Boat Ramp for quick access to protected docks.",
+    "lat": 30.3195,
+    "lon": -81.6085
+  }
+]

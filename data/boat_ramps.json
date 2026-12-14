@@ -1,0 +1,290 @@
+[
+  {
+    "name": "Henry L. Brown Kooker Park",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.35594,
+    "lon": -81.63631
+  },
+  {
+    "name": "Michael B. Scanlon Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.39692,
+    "lon": -81.42868
+  },
+  {
+    "name": "Reddie Point Preserve",
+    "type": "Canoe/Kayak Launch",
+    "lat": 30.38881,
+    "lon": -81.62052
+  },
+  {
+    "name": "Arlington Lions Club Park",
+    "type": "Canoe/Kayak Launch",
+    "lat": 30.37858,
+    "lon": -81.62112
+  },
+  {
+    "name": "Pope Duval Park",
+    "type": "Canoe/Kayak Launch",
+    "lat": 30.30531,
+    "lon": -81.90346
+  },
+  {
+    "name": "William F. Sheffield Regional Park",
+    "type": "Canoe/Kayak Launch",
+    "lat": 30.46666,
+    "lon": -81.5611
+  },
+  {
+    "name": "Thomas Creek Preserve & Fish Camp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.55148,
+    "lon": -81.73351
+  },
+  {
+    "name": "Riverview Park",
+    "type": "Canoe Kayak Launch",
+    "lat": 30.41529,
+    "lon": -81.68897
+  },
+  {
+    "name": "T.K. Stokes Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.39666,
+    "lon": -81.68515
+  },
+  {
+    "name": "Harborview Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.39647,
+    "lon": -81.71075
+  },
+  {
+    "name": "Ribault River Preserve Expansion",
+    "type": "Canoe Kayak Launch",
+    "lat": 30.39886,
+    "lon": -81.6987
+  },
+  {
+    "name": "Bert Maxwell Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.40349,
+    "lon": -81.66369
+  },
+  {
+    "name": "Curtis Lee Johnson Marina Boat Ramp",
+    "type": "Canoe Kayak Launch",
+    "lat": 30.28144,
+    "lon": -81.73944
+  },
+  {
+    "name": "Wayne B. Stevens Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.26001,
+    "lon": -81.72726
+  },
+  {
+    "name": "New Berlin Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.39703,
+    "lon": -81.5532
+  },
+  {
+    "name": "Palms Fish Camp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.40467,
+    "lon": -81.50702
+  },
+  {
+    "name": "Joe Carlucci (Sisters Creek) Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.39194,
+    "lon": -81.46345
+  },
+  {
+    "name": "Fulton Road Landing",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.38929,
+    "lon": -81.50776
+  },
+  {
+    "name": "Saratoga Lake Park",
+    "type": "Fishing Available",
+    "lat": 30.31722,
+    "lon": -81.59868
+  },
+  {
+    "name": "Alimacani Boat Ramp",
+    "type": "Canoe Kayak Launch",
+    "lat": 30.42041,
+    "lon": -81.42011
+  },
+  {
+    "name": "St. Johns Marina",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.31942,
+    "lon": -81.66152
+  },
+  {
+    "name": "Mike McCue Park and Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.29007,
+    "lon": -81.41995
+  },
+  {
+    "name": "Hood Landing Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.13446,
+    "lon": -81.59642
+  },
+  {
+    "name": "Walter Jones Historical Park",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.16765,
+    "lon": -81.64767
+  },
+  {
+    "name": "Mandarin Park",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.13367,
+    "lon": -81.63423
+  },
+  {
+    "name": "John T. Lowe Boat Ramp at Goodby's Lake",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.21552,
+    "lon": -81.6165
+  },
+  {
+    "name": "Nathan Krestul Park",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.25365,
+    "lon": -81.63947
+  },
+  {
+    "name": "Beach Blvd. Boat Ramp",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.28714,
+    "lon": -81.5697
+  },
+  {
+    "name": "Jim King Park and Boat Ramp at Sisters Creek",
+    "type": "Boat Ramp Lanes",
+    "lat": 30.39548,
+    "lon": -81.45917
+  },
+  {
+    "name": "Arlington Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.33381,
+    "lon": -81.61124
+  },
+  {
+    "name": "County Dock",
+    "type": "Boat Ramp",
+    "lat": 30.1679,
+    "lon": -81.64763
+  },
+  {
+    "name": "Hood Landing Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.13472,
+    "lon": -81.5964
+  },
+  {
+    "name": "Lonnie Wurn Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.37515,
+    "lon": -81.58588
+  },
+  {
+    "name": "Michael B. Scanlon Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.39684,
+    "lon": -81.42809
+  },
+  {
+    "name": "Oak Harbor Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.356,
+    "lon": -81.42848
+  },
+  {
+    "name": "Bert Maxwell Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.40291,
+    "lon": -81.66348
+  },
+  {
+    "name": "Dinsmore Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.43714,
+    "lon": -81.76078
+  },
+  {
+    "name": "Fishweir Park",
+    "type": "Community",
+    "lat": 30.29495,
+    "lon": -81.71538
+  },
+  {
+    "name": "Harborview Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.39673,
+    "lon": -81.71085
+  },
+  {
+    "name": "Joe Carlucci (Sisters Creek) Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.39172,
+    "lon": -81.46403
+  },
+  {
+    "name": "Curtis Lee Johnson Marina Boat Ramp",
+    "type": "Boat Ramp",
+    "lat": 30.28167,
+    "lon": -81.73983
+  },
+  {
+    "name": "Palms Fish Camp",
+    "type": "Boat Ramp",
+    "lat": 30.40407,
+    "lon": -81.50672
+  },
+  {
+    "name": "Jim King Park and Boat Ramp at Sisters Creek",
+    "type": "Boat Ramp",
+    "lat": 30.39673,
+    "lon": -81.45921
+  },
+  {
+    "name": "Trout River Pier",
+    "type": "Preservation",
+    "lat": 30.39223,
+    "lon": -81.64756
+  },
+  {
+    "name": "Half Moon Island Preserve and Boat Ramp",
+    "type": "Preservation",
+    "lat": 30.56618,
+    "lon": -81.62468
+  },
+  {
+    "name": "Thomas Creek Preserve & Fish Camp",
+    "type": "Preservation",
+    "lat": 30.56445,
+    "lon": -81.72199
+  },
+  {
+    "name": "Thebaut Sisters Landing",
+    "type": "Boat Ramp / Kayak Launch",
+    "lat": 30.41637,
+    "lon": -81.52935
+  },
+  {
+    "name": "Clapboard Creek Kayak Launch",
+    "type": "Boat Ramp / Kayak Launch",
+    "lat": 30.45746,
+    "lon": -81.54099
+  }
+]

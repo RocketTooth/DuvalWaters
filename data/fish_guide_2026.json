@@ -1,0 +1,102 @@
+[
+  {
+    "species": "Redfish (Red Drum)",
+    "region": "NE Florida",
+    "size_limit": "18\"\u201327\" slot",
+    "bag_limit": "1/person (4/vessel)",
+    "season": "Open year-round",
+    "best_bait": "Live shrimp, blue crab, mullet, gold spoon",
+    "notes": "Must remain whole until landed ashore; no over-slot fish.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/red-drum/"
+  },
+  {
+    "species": "Spotted Seatrout",
+    "region": "NE Florida",
+    "size_limit": "15\"\u201319\" slot",
+    "bag_limit": "3/person (no over-slot)",
+    "season": "Open year-round",
+    "best_bait": "Popping cork + shrimp, MirrOdines, paddletails",
+    "notes": "NE region runs from GA line south to New Smyrna Beach.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/spotted-seatrout/"
+  },
+  {
+    "species": "Sheepshead",
+    "region": "Atlantic / Statewide",
+    "size_limit": "12\" min fork/total",
+    "bag_limit": "8/person",
+    "season": "Open year-round",
+    "best_bait": "Fiddler crabs, barnacles, oysters, shrimp",
+    "notes": "Stack tight to bridge pilings, jetties & docks in winter/spring.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/sheepshead/"
+  },
+  {
+    "species": "Black Drum",
+    "region": "Atlantic / Statewide",
+    "size_limit": "14\"\u201324\" slot",
+    "bag_limit": "5/person (1 may be >24\")",
+    "season": "Open year-round",
+    "best_bait": "Fresh dead shrimp, crab quarters, clams",
+    "notes": "Smaller 'puppy drum' (14\u201320\") are best table fare.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/black-drum/"
+  },
+  {
+    "species": "Southern / Gulf Flounder",
+    "region": "Atlantic / Statewide",
+    "size_limit": "14\" min",
+    "bag_limit": "5/person",
+    "season": "Closed Oct 15\u2013Nov 30",
+    "best_bait": "Live mud minnows, finger mullet on Carolina rig",
+    "notes": "Ambush predators along creek mouths, sandy drop-offs & docks.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/flounder/"
+  },
+  {
+    "species": "Snook",
+    "region": "NE / Atlantic",
+    "size_limit": "28\"\u201332\" slot",
+    "bag_limit": "1/person",
+    "season": "Closed Dec 15\u2013Jan 31 & Jun 1\u2013Aug 31",
+    "best_bait": "Live mullet, pilchards, swimbaits",
+    "notes": "Requires $10 FWC Snook Permit to harvest.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/snook/"
+  },
+  {
+    "species": "Mangrove (Gray) Snapper",
+    "region": "Atlantic State",
+    "size_limit": "10\" min",
+    "bag_limit": "5/person (in snapper agg.)",
+    "season": "Open year-round",
+    "best_bait": "Small live shrimp, mud minnows, cut squid",
+    "notes": "Common around Mayport jetties, docks & bridge pilings in summer/fall.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/"
+  },
+  {
+    "species": "Whiting (Southern Kingfish)",
+    "region": "Atlantic / Surf",
+    "size_limit": "None",
+    "bag_limit": "Unregulated (use conservation)",
+    "season": "Open year-round",
+    "best_bait": "Fresh dead shrimp, sand fleas, Fishbites",
+    "notes": "Top beginner surf & pier fish at Jax Beach and Huguenot.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/"
+  },
+  {
+    "species": "King Mackerel",
+    "region": "Atlantic",
+    "size_limit": "24\" fork length",
+    "bag_limit": "2/person",
+    "season": "Open year-round",
+    "best_bait": "Live pogies (menhaden), slow-trolled ribbonfish",
+    "notes": "Jacksonville's signature offshore summer tournament species.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/king-mackerel/"
+  },
+  {
+    "species": "Red Snapper (Atlantic)",
+    "region": "Atlantic State/Fed",
+    "size_limit": "No min size (2026 EFP)",
+    "bag_limit": "1/person (Dec 1\u201331, 2026)",
+    "season": "Special Dec 1\u201331, 2026 season",
+    "best_bait": "Cut squid, cigar minnows, live grunts",
+    "notes": "Must declare trip in FWC Atlantic Red Snapper Reporting app.",
+    "url": "https://myfwc.com/fishing/saltwater/recreational/snappers/"
+  }
+]

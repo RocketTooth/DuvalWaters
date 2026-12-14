@@ -1,0 +1,62 @@
+[
+  {
+    "license": "FL Resident Saltwater Shoreline-Only",
+    "cost": "$0.00 / yr (FREE)",
+    "who_needs_it": "Florida residents ages 16\u201364 fishing strictly from shore, beaches, or bridges (not boats/kayaks).",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "State Reef Fish Angler Designation",
+    "cost": "$0.00 / yr (FREE)",
+    "who_needs_it": "Required for private boat anglers targeting snapper, grouper, triggerfish, or amberjack.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "Shore-Based Shark Fishing Permit",
+    "cost": "$0.00 / yr (FREE)",
+    "who_needs_it": "Required (plus quick online FWC course) for anyone targeting sharks from shore/pier.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "FL Resident Saltwater Fishing (All)",
+    "cost": "$17.00 / yr ($79 / 5 yr)",
+    "who_needs_it": "Florida residents fishing from a boat, kayak, paddleboard, or wade-fishing off a vessel.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "FL Resident Freshwater Fishing",
+    "cost": "$17.00 / yr ($79 / 5 yr)",
+    "who_needs_it": "Required for freshwater creeks, lakes & upper St. Johns bass/bream/crappie.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "FL Resident Freshwater + Saltwater Combo",
+    "cost": "$32.50 / yr",
+    "who_needs_it": "Best deal for Jacksonville anglers\u2014covers brackish creeks (Ortega, Trout, Julington) seamlessly.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "Snook Permit / Spiny Lobster Permit",
+    "cost": "$10.00 / $5.00 / yr",
+    "who_needs_it": "Optional add-ons required only if harvesting Snook or Spiny Lobster in season.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "Non-Resident FL Saltwater Fishing (3-Day)",
+    "cost": "$17.00 / 3 days",
+    "who_needs_it": "Visiting out-of-state anglers ages 16+ fishing saltwater from shore, pier, kayak, or private boat.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "Non-Resident FL Saltwater Fishing (7-Day)",
+    "cost": "$30.00 / 7 days",
+    "who_needs_it": "Visiting out-of-state anglers ages 16+ spending a week fishing Jacksonville creeks, surf, or offshore.",
+    "url": "https://gooutdoorsflorida.com/"
+  },
+  {
+    "license": "Non-Resident FL Saltwater Fishing (Annual)",
+    "cost": "$47.00 / yr",
+    "who_needs_it": "Frequent out-of-state visitors ages 16+ fishing Florida saltwater year-round (shore, kayak, or private vessel).",
+    "url": "https://gooutdoorsflorida.com/"
+  }
+]
