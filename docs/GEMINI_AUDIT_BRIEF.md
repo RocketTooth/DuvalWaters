@@ -1,13 +1,13 @@
-# DuvalWaters v1.5.0 — 6-Specialist Gemini Audit Brief
+# DuvalWaters v1.6.0 — 6-Specialist Gemini Audit Brief
 
-Upload `DuvalWaters_Audit_Snapshot_20261222.zip` into Gemini and paste the prompt below to run a full 6-specialist review.
+Upload `DuvalWaters_Audit_Snapshot_v1.6.0_20261222.zip` into Gemini and paste the prompt below to run a full 6-specialist review.
 
 ---
 
 ## Copy-Paste Gemini 6-Specialist Audit Prompt
 
 ```text
-You are a 6-specialist engineering, GIS, security, and product review panel auditing the attached DuvalWaters v1.5.0 codebase (`DuvalWaters_Audit_Snapshot_YYYYMMDD.zip`). Start by reading `docs/AUDIT_MANIFEST.json`, `docs/DESIGN_SYSTEM.md`, `render.yaml`, `tsconfig.json`, `types/api.d.ts`, `server/security.js`, `server/index.js`, `server/marine_poller.js`, `server/fwc_poller.js`, `server/export_audit.js`, `public/index.html`, `public/css/styles.css`, `public/js/app.js`, and `public/sw.js`.
+You are a 6-specialist engineering, GIS, security, and product review panel auditing the attached DuvalWaters v1.6.0 codebase (`DuvalWaters_Audit_Snapshot_v1.6.0_YYYYMMDD.zip`). Start by reading `docs/AUDIT_MANIFEST.json`, `docs/DESIGN_SYSTEM.md`, `render.yaml`, `tsconfig.json`, `types/api.d.ts`, `server/security.js`, `server/index.js`, `server/marine_poller.js`, `server/fwc_poller.js`, `server/export_audit.js`, `public/index.html`, `public/css/styles.css`, `public/js/app.js`, `public/js/catch_log.js`, and `public/sw.js`.
 
 Evaluate the build strictly across these 6 specialist lenses and return a severity-ranked table (Critical / High / Medium / Low) with exact file paths, line references, and concrete code fixes:
 

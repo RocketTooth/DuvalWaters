@@ -1,10 +1,10 @@
 /**
- * DuvalWaters Offline Service Worker (v1.5.0)
- * Precaches the app shell, self-hosted Leaflet 1.9.4 assets, PWA icons, and
- * 2026 FWC Fish Guide & Florida Permits JSON so anglers can verify size/bag
- * limits and permits without cell reception in Sisters Creek or offshore.
+ * DuvalWaters Offline Service Worker (v1.6.0)
+ * Precaches the app shell, self-hosted Leaflet 1.9.4 assets, PWA icons, offline
+ * catch log module, and 2026 FWC Fish Guide & Florida Permits JSON so anglers
+ * can verify size/bag limits, permits, and catches without cell reception.
  */
-const CACHE_NAME = 'duvalwaters-offline-v1.5';
+const CACHE_NAME = 'duvalwaters-offline-v1.6';
 
 const OFFLINE_ASSETS = [
   '/',
@@ -12,6 +12,7 @@ const OFFLINE_ASSETS = [
   '/manifest.json',
   '/css/styles.css',
   '/js/app.js',
+  '/js/catch_log.js',
   '/vendor/leaflet/leaflet.css',
   '/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/images/marker-icon.png',

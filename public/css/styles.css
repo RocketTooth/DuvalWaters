@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DuvalWaters v1.5.0 — Mobile-First De-Boxed On-The-Water Design System
+   DuvalWaters v1.6.0 — Mobile-First De-Boxed On-The-Water Design System
    375px–430px phone screens first -> Desktop split-screen at >=1024px
    ========================================================================== */
 
@@ -1354,7 +1354,8 @@ html[data-theme="sunlight"] .seg-btn.active {
 html[data-theme="sunlight"] .fab-pill,
 html[data-theme="sunlight"] .launch-index-pill:not(.launch-go):not(.launch-caution):not(.launch-inshore),
 html[data-theme="sunlight"] .layers-drawer,
-html[data-theme="sunlight"] .map-status-toast {
+html[data-theme="sunlight"] .map-status-toast,
+html[data-theme="sunlight"] .catch-sheet {
   background: #FFFFFF;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -1374,7 +1375,8 @@ html[data-theme="sunlight"] .map-status-toast {
   .fab-pill,
   .launch-index-pill,
   .layers-drawer,
-  .map-status-toast {
+  .map-status-toast,
+  .catch-sheet {
     background: var(--hud-bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
@@ -1383,9 +1385,322 @@ html[data-theme="sunlight"] .map-status-toast {
   html[data-theme="sunlight"] .fab-pill,
   html[data-theme="sunlight"] .launch-index-pill,
   html[data-theme="sunlight"] .layers-drawer,
-  html[data-theme="sunlight"] .map-status-toast {
+  html[data-theme="sunlight"] .map-status-toast,
+  html[data-theme="sunlight"] .catch-sheet {
     background: #FFFFFF;
   }
+}
+
+/* ---------- v1.6.0: Go/No-Go by Hull Segmented Toggle ---------- */
+.hull-toggle-wrap {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 390px) {
+  .hull-toggle-wrap {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hull-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--hud-bg);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.hull-btn.active {
+  background: var(--teal);
+  color: #04131D;
+  border-color: var(--teal);
+}
+
+html[data-theme="sunlight"] .hull-btn {
+  background: #FFFFFF;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+html[data-theme="sunlight"] .hull-btn.active {
+  background: var(--teal);
+  color: #FFFFFF;
+  border-color: var(--teal);
+}
+
+/* ---------- v1.6.0: Wind-vs-Tide Mayport Chop Indicator ---------- */
+.chop-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 10px;
+}
+
+.chop-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chop-pill-warn {
+  background: var(--red-soft);
+  color: var(--red);
+  border: 1px solid var(--red);
+}
+
+.chop-pill-calm {
+  background: var(--teal-soft);
+  color: var(--teal);
+  border: 1px solid var(--teal);
+}
+
+.chop-pill-muted {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--hairline);
+}
+
+.chop-detail {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* ---------- v1.6.0: Clean-Water Fallback Helper ---------- */
+.water-hazard-callout {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--red);
+  background: var(--red-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.water-hazard-text {
+  font-size: 12.5px;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.clean-spot-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  align-self: flex-start;
+  text-align: left;
+}
+
+html[data-theme="sunlight"] .clean-spot-chip {
+  background: #FFFFFF;
+  color: var(--teal);
+}
+
+/* ---------- v1.6.0: Offline Catch Log (De-Boxed Editorial Rows + Slide-Up Sheet) ---------- */
+.catch-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.catch-privacy-note {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.catch-log-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.catch-row {
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.catch-row:last-child {
+  border-bottom: none;
+}
+
+.catch-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.catch-species-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  color: var(--teal);
+}
+
+.catch-length-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+}
+
+.catch-telemetry-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.catch-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.btn-danger-ghost {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-danger-ghost.confirming {
+  background: var(--red-soft);
+  border-color: var(--red);
+}
+
+.catch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(2, 6, 23, 0.62);
+}
+
+.catch-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1210;
+  max-width: 560px;
+  margin: 0 auto;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface-solid);
+  border-top: 2px solid var(--border-strong);
+  border-radius: 18px 18px 0 0;
+  padding: 16px 16px calc(20px + var(--safe-bottom));
+  box-shadow: var(--shadow);
+}
+
+.catch-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.catch-sheet-head h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  color: var(--text);
+  margin: 2px 0 0;
+}
+
+.catch-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.catch-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 400px) {
+  .catch-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.catch-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.catch-field label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.catch-textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+
+.catch-autostamp-preview {
+  padding: 10px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .map-offline-fallback {

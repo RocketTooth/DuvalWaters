@@ -1,8 +1,93 @@
 /**
- * DuvalWaters v1.5.0 — Mobile-First Client Application
+ * DuvalWaters v1.6.0 — Mobile-First Client Application
  * Zero inline scripts; self-hosted Leaflet 1.9.4; strict HTML escaping; Sunlight Mode;
- * swipeable bottom sheet; offline-resilient 2026 FWC Fish Guide & Permits; lazy FWC/FDEP/NOAA GIS layers.
+ * Go/No-Go by Hull Launch Index; Wind-vs-Tide Mayport Chop Indicator; Offline IndexedDB
+ * Auto-Tagged Catch Log; Clean-Water Fallback Helper; swipeable bottom sheet; lazy GIS layers.
  */
+import {
+  listCatches,
+  addCatch,
+  deleteCatch,
+  buildCatchesJson,
+  buildCatchesCsv,
+  downloadExportBlob,
+} from './catch_log.js';
+
+const HULL_PROFILES = {
+  kayak: {
+    key: 'kayak',
+    label: 'Kayak',
+    short: 'KAYAK',
+    goWind: 8,
+    cautionWind: 12,
+    goGust: 11,
+    cautionGust: 15,
+    goSwell: 1.5,
+    cautionSwell: 2.5,
+    cautionCfs: 25000,
+    roughCfs: 45000,
+    roughNote: 'Wind, swell, or river current too heavy for kayaks — stick to sheltered creek bends or postpone.',
+    cautionNote: 'Light chop / current — hug leeward Timucuan creek shorelines and avoid open river crossings.',
+    goNote: 'Calm paddle window for creeks, ICW marshes, and protected launch coves.',
+  },
+  skiff: {
+    key: 'skiff',
+    label: 'Flats Skiff',
+    short: 'SKIFF',
+    goWind: 10,
+    cautionWind: 15,
+    goGust: 14,
+    cautionGust: 19,
+    goSwell: 2.2,
+    cautionSwell: 3.5,
+    cautionCfs: 35000,
+    roughCfs: 60000,
+    roughNote: 'Too bumpy for low-freeboard skiffs — stay in protected Sisters/Clapboard creeks & ICW.',
+    cautionNote: 'Moderate chop — workable inside river/ICW; skip Mayport Inlet bar.',
+    goNote: 'Clean flats & river launch window; watch Mayport tidal rips on strong ebbs.',
+  },
+  bay: {
+    key: 'bay',
+    label: 'Bay Boat',
+    short: 'BAY',
+    goWind: 12,
+    cautionWind: 18,
+    goGust: 16,
+    cautionGust: 22,
+    goSwell: 3.0,
+    cautionSwell: 5.0,
+    cautionCfs: 55000,
+    roughCfs: 85000,
+    roughNote: 'Rough inlet/offshore conditions — stick to protected Timucuan creeks, ICW, Trout or Ortega rivers.',
+    cautionNote: 'Manageable inside the St. Johns & ICW; use caution crossing Mayport Inlet.',
+    goNote: 'Favorable nearshore & inlet launch window; still watch Mayport tidal rips.',
+  },
+  bank: {
+    key: 'bank',
+    label: 'Bank/Pier',
+    short: 'BANK',
+    goWind: 15,
+    cautionWind: 22,
+    goGust: 20,
+    cautionGust: 28,
+    goSwell: 5.0,
+    cautionSwell: 7.5,
+    cautionCfs: 75000,
+    roughCfs: 110000,
+    roughNote: 'High wind / marine advisory — unsafe surf/pier exposure; try sheltered creek banks or wait it out.',
+    cautionNote: 'Breezy casting & heavier surf — size up pyramid weights on beaches or fish leeward piers.',
+    goNote: 'Comfortable bank, pier, jetty-walk, and surf fishing conditions.',
+  },
+};
+
+const COMPASS_TO_DEG = {
+  N: 0, NNE: 22.5, NE: 45, ENE: 67.5,
+  E: 90, ESE: 112.5, SE: 135, SSE: 157.5,
+  S: 180, SSW: 202.5, SW: 225, WSW: 247.5,
+  W: 270, WNW: 292.5, NW: 315, NNW: 337.5,
+};
+
+const HAZARD_RADIUS_MILES = 2.5;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
   '&': '&amp;',
@@ -85,6 +170,15 @@ const state = {
   backflowData: null,
   tidesData: null,
   launchIndex: null,
+  hull: 'bay',
+  mayportChop: null,
+  baroTrend: '',
+  catches: [],
+  pendingDeleteCatchId: null,
+  catchSpotContext: '',
+  activeRedTideHazards: [],
+  activeAlgalBloomHazards: [],
+  enrichedRamps: null,
   selectedHotspotIdx: 0,
   sheetSnap: 'peek',
   sunlight: false,
@@ -231,16 +325,17 @@ function initTabs() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // Bait & Permits segmented sub-tabs
+  // Scoped segmented sub-tabs (Bait & Permits, Fish Guide & Catch Log)
   document.querySelectorAll('.seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const scope = btn.closest('.view') || document;
       const target = btn.dataset.subtab;
-      document.querySelectorAll('.seg-btn').forEach((b) => {
+      scope.querySelectorAll('.seg-btn').forEach((b) => {
         const active = b.dataset.subtab === target;
         b.classList.toggle('active', active);
         b.setAttribute('aria-selected', String(active));
       });
-      document.querySelectorAll('.subpanel').forEach((p) => {
+      scope.querySelectorAll('.subpanel').forEach((p) => {
         p.classList.toggle('active', p.id === `subpanel-${target}`);
       });
     });
@@ -334,6 +429,116 @@ function initBottomSheet() {
   });
 }
 
+// ---------------- Clean-Water Fallback Helper (Red Tide / FDEP Algal Blooms) ----------------
+function haversineMiles(lat1, lon1, lat2, lon2) {
+  const R = 3958.7613;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2
+    + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getActiveWaterHazards() {
+  const out = [];
+  if (state.layerActive.redTide && state.activeRedTideHazards.length) {
+    out.push(...state.activeRedTideHazards);
+  }
+  if (state.layerActive.algalBlooms && state.activeAlgalBloomHazards.length) {
+    out.push(...state.activeAlgalBloomHazards);
+  }
+  return out;
+}
+
+function findWaterHazardNear(lat, lon) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  const hazards = getActiveWaterHazards();
+  let closest = null;
+  for (const hz of hazards) {
+    const dist = haversineMiles(lat, lon, hz.lat, hz.lon);
+    if (dist <= HAZARD_RADIUS_MILES && (!closest || dist < closest.dist)) {
+      closest = { ...hz, dist };
+    }
+  }
+  return closest;
+}
+
+function findNearestCleanSpot(lat, lon, excludeName = '') {
+  const candidates = [];
+  (state.data?.hotspots || []).forEach((h, idx) => {
+    if (!Number.isFinite(h.lat) || !Number.isFinite(h.lon)) return;
+    if (h.name === excludeName) return;
+    if (findWaterHazardNear(h.lat, h.lon)) return;
+    candidates.push({
+      kind: 'hotspot',
+      idx,
+      name: h.name,
+      lat: h.lat,
+      lon: h.lon,
+      dist: haversineMiles(lat, lon, h.lat, h.lon),
+    });
+  });
+
+  const ramps = state.enrichedRamps || state.data?.ramps || [];
+  ramps.forEach((r, idx) => {
+    if (!Number.isFinite(r.lat) || !Number.isFinite(r.lon)) return;
+    if (r.name === excludeName) return;
+    if (findWaterHazardNear(r.lat, r.lon)) return;
+    candidates.push({
+      kind: 'ramp',
+      idx,
+      name: r.name,
+      lat: r.lat,
+      lon: r.lon,
+      dist: haversineMiles(lat, lon, r.lat, r.lon),
+    });
+  });
+
+  candidates.sort((a, b) => a.dist - b.dist);
+  return candidates[0] || null;
+}
+
+function renderWaterHazardCalloutHTML(lat, lon, currentName) {
+  const hazard = findWaterHazardNear(lat, lon);
+  if (!hazard) return '';
+  const clean = findNearestCleanSpot(lat, lon, currentName);
+  const cleanBtn = clean
+    ? `<button type="button" class="clean-spot-chip" data-clean-kind="${esc(clean.kind)}" data-clean-idx="${esc(clean.idx)}">Nearest Clean Spot: ${esc(clean.name)} (${clean.dist.toFixed(1)} mi)</button>`
+    : '<span class="mono-muted">No unflagged fallback spot in local dataset.</span>';
+  return `
+    <div class="water-hazard-callout" role="alert">
+      <div class="water-hazard-text"><strong>⚠ ${esc(hazard.sourceLabel)}:</strong> ${esc(hazard.summary)} (${hazard.dist.toFixed(1)} mi away)</div>
+      ${cleanBtn}
+    </div>
+  `;
+}
+
+function bindCardInteractiveButtons(container) {
+  if (!container) return;
+  container.querySelectorAll('.clean-spot-chip[data-clean-kind]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const kind = btn.dataset.cleanKind;
+      const idx = Number(btn.dataset.cleanIdx);
+      if (kind === 'hotspot') {
+        selectHotspot(idx, { panMap: true, openHalf: true });
+      } else if (kind === 'ramp') {
+        const ramps = state.enrichedRamps || state.data?.ramps || [];
+        const r = ramps[idx];
+        if (r) {
+          openRampDetailCard(r);
+          if (state.map) state.map.flyTo([r.lat, r.lon], Math.max(state.map.getZoom(), 13), { duration: 0.55 });
+        }
+      }
+    });
+  });
+  container.querySelectorAll('[data-open-catch-spot]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      openCatchLogModal(btn.dataset.openCatchSpot || '');
+    });
+  });
+}
+
 // ---------------- Detail Card Renderers ----------------
 function renderHotspotDetailHTML(h) {
   return `
@@ -341,6 +546,7 @@ function renderHotspotDetailHTML(h) {
       <span class="pill pill-teal">${esc(h.zone)}</span>
       <span class="pill pill-amber">${esc(h.access)}</span>
     </div>
+    ${renderWaterHazardCalloutHTML(h.lat, h.lon, h.name)}
     <p class="spot-fact"><strong>Best Tide:</strong> ${esc(h.best_tide)}</p>
     <p class="spot-fact"><strong>Target Species:</strong> ${esc(h.species)}</p>
     <p class="spot-fact"><strong>Recommended Bait:</strong> ${esc(h.best_bait)}</p>
@@ -348,18 +554,21 @@ function renderHotspotDetailHTML(h) {
     <div class="action-row">
       <a class="btn-primary" href="${gmDir(h.lat, h.lon)}" target="_blank" rel="noopener noreferrer">Navigate in Google Maps</a>
       <a class="btn-secondary" href="${gmPano(h.lat, h.lon)}" target="_blank" rel="noopener noreferrer">Street View</a>
+      <button type="button" class="btn-secondary" data-open-catch-spot="${esc(h.name)}">+ Log Catch</button>
     </div>
   `;
 }
 
-function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUrl, extraLabel }) {
+function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUrl, extraLabel, checkWaterHazard = false }) {
   const sheetKicker = document.getElementById('sheet-kicker');
   const sheetTitle = document.getElementById('sheet-title');
   const sheetContent = document.getElementById('sheet-card-content');
   const desktopDetail = document.getElementById('desktop-hotspot-detail');
 
+  const hazardHtml = checkWaterHazard ? renderWaterHazardCalloutHTML(lat, lon, title) : '';
   const html = `
     <div class="spot-meta-row"><span class="pill pill-teal">${esc(kicker)}</span></div>
+    ${hazardHtml}
     ${facts.map(([k, v]) => `<p class="spot-fact"><strong>${esc(k)}:</strong> ${esc(v)}</p>`).join('')}
     ${note ? `<div class="spot-tip">${esc(note)}</div>` : ''}
     <div class="action-row">
@@ -374,9 +583,13 @@ function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUr
 
   if (sheetKicker) sheetKicker.textContent = kicker;
   if (sheetTitle) sheetTitle.textContent = title;
-  if (sheetContent) sheetContent.innerHTML = html;
+  if (sheetContent) {
+    sheetContent.innerHTML = html;
+    bindCardInteractiveButtons(sheetContent);
+  }
   if (desktopDetail) {
     desktopDetail.innerHTML = `<h3>${esc(title)}</h3>${html}`;
+    bindCardInteractiveButtons(desktopDetail);
   }
   if (window.innerWidth < 1024 && state.sheetSnap === 'peek') {
     setSheetSnap('half');
@@ -397,9 +610,13 @@ function selectHotspot(idx, { panMap = true, openHalf = false } = {}) {
   const detailHtml = renderHotspotDetailHTML(h);
   if (sheetKicker) sheetKicker.textContent = `${h.zone} • HOTSPOT #${idx + 1}`;
   if (sheetTitle) sheetTitle.textContent = h.name;
-  if (sheetContent) sheetContent.innerHTML = detailHtml;
+  if (sheetContent) {
+    sheetContent.innerHTML = detailHtml;
+    bindCardInteractiveButtons(sheetContent);
+  }
   if (desktopDetail) {
     desktopDetail.innerHTML = `<h3>${esc(h.name)}</h3>${detailHtml}`;
+    bindCardInteractiveButtons(desktopDetail);
   }
 
   document.querySelectorAll('.mini-spot-btn').forEach((btn) => {
@@ -510,6 +727,9 @@ async function toggleMapLayer(layerId, enabled) {
 
   if (!enabled) {
     state.map.removeLayer(lg);
+    if (layerId === 'algalBlooms' || layerId === 'redTide') {
+      selectHotspot(state.selectedHotspotIdx, { panMap: false, openHalf: false });
+    }
     return;
   }
 
@@ -525,6 +745,8 @@ async function toggleMapLayer(layerId, enabled) {
     await loadAlgalBloomsLayer();
   } else if (layerId === 'redTide' && !state.layerLoaded.redTide) {
     await loadRedTideLayer();
+  } else if (layerId === 'algalBlooms' || layerId === 'redTide') {
+    selectHotspot(state.selectedHotspotIdx, { panMap: false, openHalf: false });
   }
 }
 
@@ -627,8 +849,17 @@ async function loadAlgalBloomsLayer() {
     const data = await res.json();
     const lg = state.layers.algalBlooms;
     lg.clearLayers();
+    const bloomHazards = [];
     (data.visits || []).forEach((v) => {
       const detected = /yes|present|bloom/i.test(v.algae_observed || '');
+      if (detected && Number.isFinite(v.lat) && Number.isFinite(v.lon)) {
+        bloomHazards.push({
+          lat: v.lat,
+          lon: v.lon,
+          sourceLabel: 'FDEP Algal Bloom Flag',
+          summary: `${v.site || 'Nearby site'} (${v.algae_observed || 'Bloom observed'})`,
+        });
+      }
       L.circleMarker([v.lat, v.lon], {
         radius: 7,
         color: '#070D19',
@@ -655,8 +886,10 @@ async function loadAlgalBloomsLayer() {
         })
         .addTo(lg);
     });
+    state.activeAlgalBloomHazards = bloomHazards;
     state.layerLoaded.algalBlooms = true;
     state.layerCounts.algalBlooms = String((data.visits || []).length);
+    selectHotspot(state.selectedHotspotIdx, { panMap: false, openHalf: false });
   } catch {
     state.layerCounts.algalBlooms = 'off';
   }
@@ -716,7 +949,16 @@ async function loadRedTideLayer() {
     const data = await res.json();
     const lg = state.layers.redTide;
     lg.clearLayers();
+    const rtHazards = [];
     (data.samples || []).forEach((s) => {
+      if (s.severity && s.severity !== 'clear' && Number.isFinite(s.lat) && Number.isFinite(s.lon)) {
+        rtHazards.push({
+          lat: s.lat,
+          lon: s.lon,
+          sourceLabel: 'FWC Red Tide Flag',
+          summary: `${s.location || 'Coastal sample'} — ${s.abundance || s.severity}`,
+        });
+      }
       const fillColor = s.severity === 'high' || s.severity === 'moderate'
         ? '#EF4444'
         : (s.severity === 'low' ? '#F59E0B' : '#10B981');
@@ -749,12 +991,36 @@ async function loadRedTideLayer() {
         })
         .addTo(lg);
     });
+    state.activeRedTideHazards = rtHazards;
     state.layerLoaded.redTide = true;
     state.layerCounts.redTide = String((data.samples || []).length);
+    selectHotspot(state.selectedHotspotIdx, { panMap: false, openHalf: false });
   } catch {
     state.layerCounts.redTide = 'off';
   }
   updateLayerControlsInPlace();
+}
+
+function openRampDetailCard(r) {
+  const facts = [
+    ['Launch Type', r.type || 'Public Launch'],
+    ['Water Type', r.water_type || 'Brackish / Tidal Duval Waters'],
+  ];
+  if (r.lanes !== null && r.lanes !== undefined) facts.push(['Ramp Lanes (FWC)', String(r.lanes)]);
+  if (r.trailer_parking !== null && r.trailer_parking !== undefined) facts.push(['Trailer Parking (FWC)', `${r.trailer_parking} spaces`]);
+  if (r.fee !== null && r.fee !== undefined) facts.push(['Fee Info (FWC)', String(r.fee)]);
+  if (r.hours) facts.push(['Hours', String(r.hours)]);
+  renderCustomFeatureCard({
+    kicker: r.fwc_enriched ? 'COJ + FWC ENRICHED BOAT RAMP' : 'COJ PUBLIC BOAT RAMP / KAYAK LAUNCH',
+    title: r.name,
+    facts,
+    note: r.fwc_enriched
+      ? 'Enriched with FWC Florida Boat Ramp Inventory metadata.'
+      : 'City of Jacksonville public launch access.',
+    lat: r.lat,
+    lon: r.lon,
+    checkWaterHazard: true,
+  });
 }
 
 function renderRampsOnMap(ramps) {
@@ -769,26 +1035,7 @@ function renderRampsOnMap(ramps) {
       fillColor: '#38BDF8',
       fillOpacity: 0.92,
     })
-      .on('click', () => {
-        const facts = [
-          ['Launch Type', r.type || 'Public Launch'],
-          ['Water Type', r.water_type || 'Brackish / Tidal Duval Waters'],
-        ];
-        if (r.lanes !== null && r.lanes !== undefined) facts.push(['Ramp Lanes (FWC)', String(r.lanes)]);
-        if (r.trailer_parking !== null && r.trailer_parking !== undefined) facts.push(['Trailer Parking (FWC)', `${r.trailer_parking} spaces`]);
-        if (r.fee !== null && r.fee !== undefined) facts.push(['Fee Info (FWC)', String(r.fee)]);
-        if (r.hours) facts.push(['Hours', String(r.hours)]);
-        renderCustomFeatureCard({
-          kicker: r.fwc_enriched ? 'COJ + FWC ENRICHED BOAT RAMP' : 'COJ PUBLIC BOAT RAMP / KAYAK LAUNCH',
-          title: r.name,
-          facts,
-          note: r.fwc_enriched
-            ? 'Enriched with FWC Florida Boat Ramp Inventory metadata.'
-            : 'City of Jacksonville public launch access.',
-          lat: r.lat,
-          lon: r.lon,
-        });
-      })
+      .on('click', () => openRampDetailCard(r))
       .addTo(lg);
   });
   state.layerCounts.ramps = String(ramps.length);
@@ -802,6 +1049,7 @@ async function enrichRampsInBackground() {
     if (!res.ok) return;
     const data = await res.json();
     if (Array.isArray(data.ramps) && data.ramps.length) {
+      state.enrichedRamps = data.ramps;
       renderRampsOnMap(data.ramps);
       state.layerLoaded.rampsEnriched = true;
     }
@@ -1018,8 +1266,117 @@ function renderFlowSparkline(points) {
   `;
 }
 
-// ---------------- Swell & Launch Index + Best 3-Hour Bite Window Today ----------------
-function computeLaunchIndex(marine) {
+// ---------------- Go/No-Go by Hull Launch Index + Wind-vs-Tide Mayport Chop ----------------
+function getHullProfile(hullKey = state.hull) {
+  return HULL_PROFILES[hullKey] || HULL_PROFILES.bay;
+}
+
+function getCurrentTidePhase() {
+  const bf = state.backflowData;
+  if (bf && (bf.flow_state === 'outgoing' || bf.flow_state === 'incoming' || bf.flow_state === 'slack')) {
+    return {
+      phase: bf.flow_state,
+      label: bf.flow_state === 'outgoing'
+        ? 'Outgoing (Ebb)'
+        : (bf.flow_state === 'incoming' ? 'Incoming (Flood)' : 'Slack'),
+      source: bf.source === 'usgs_live' ? 'USGS 02246500 live' : 'USGS seed',
+      live: bf.source === 'usgs_live',
+    };
+  }
+
+  const td = state.tidesData;
+  const preds = (td?.predictions && td.predictions.length)
+    ? td.predictions
+    : (td?.fallback?.predictions || []);
+  const now = Date.now();
+  const parsed = preds
+    .map((p) => ({ type: p.type, dt: parseNOAATime(p.t)?.getTime() || null }))
+    .filter((p) => p.dt !== null)
+    .sort((a, b) => a.dt - b.dt);
+
+  for (let i = 0; i < parsed.length - 1; i += 1) {
+    if (now >= parsed[i].dt && now <= parsed[i + 1].dt) {
+      if (parsed[i].type === 'H' && parsed[i + 1].type === 'L') {
+        return { phase: 'outgoing', label: 'Outgoing (Ebb)', source: 'NOAA schedule', live: td?.source === 'noaa_live' };
+      }
+      if (parsed[i].type === 'L' && parsed[i + 1].type === 'H') {
+        return { phase: 'incoming', label: 'Incoming (Flood)', source: 'NOAA schedule', live: td?.source === 'noaa_live' };
+      }
+    }
+  }
+  return { phase: 'unknown', label: 'Unknown / Offline', source: 'offline', live: false };
+}
+
+function angularDiffDeg(a, b) {
+  const diff = Math.abs(((a - b) % 360 + 540) % 360 - 180);
+  return diff;
+}
+
+function resolveWindDeg(mp) {
+  if (Number.isFinite(Number(mp?.windDirDeg))) return Number(mp.windDirDeg);
+  const card = String(mp?.windDirCard || '').toUpperCase().trim();
+  return card in COMPASS_TO_DEG ? COMPASS_TO_DEG[card] : null;
+}
+
+function computeMayportChop(marine, _backflow, _tides) {
+  const mp = marine?.mayport || {};
+  const windKt = Number.isFinite(Number(mp.windSpeedKt)) ? Number(mp.windSpeedKt) : null;
+  const gustKt = Number.isFinite(Number(mp.windGustKt)) ? Number(mp.windGustKt) : null;
+  const windDeg = resolveWindDeg(mp);
+  const windCard = mp.windDirCard || '';
+  const tide = getCurrentTidePhase();
+
+  if (windKt === null || windDeg === null || tide.phase === 'unknown') {
+    return {
+      status: 'unavailable',
+      opposing: false,
+      pillText: 'Mayport Chop: Feed Pending',
+      detail: 'Live Mayport wind or tide/flow feed is stale/offline — verify Mayport Jetties conditions visually or on VHF Ch 16.',
+    };
+  }
+
+  // Mayport Inlet runs W (270°) <-> E (90°):
+  // Outgoing ebb drains East (~90°) -> directly opposed by East winds (from ~90° ± 55°).
+  // Incoming flood pushes West (~270°) -> directly opposed by West winds (from ~270° ± 55°).
+  const opposingAxis = tide.phase === 'outgoing' ? 90 : (tide.phase === 'incoming' ? 270 : null);
+  const isOpposingDir = opposingAxis !== null && angularDiffDeg(windDeg, opposingAxis) <= 55;
+  const aboveThreshold = windKt > 12;
+
+  if (isOpposingDir && aboveThreshold) {
+    return {
+      status: 'warn',
+      opposing: true,
+      pillText: '⚠ Stacking chop at Mayport',
+      detail: `${windKt.toFixed(1)} kt ${windCard}${gustKt ? ` (gusts ${gustKt.toFixed(0)} kt)` : ''} directly opposing ${tide.label.toLowerCase()} at Mayport Inlet.`,
+    };
+  }
+
+  return {
+    status: 'calm',
+    opposing: false,
+    pillText: 'Mayport Flow: Aligned / Moderate',
+    detail: `${windKt.toFixed(1)} kt ${windCard} with ${tide.label.toLowerCase()} (${tide.source}) — no >12 kt direct opposing stack detected.`,
+  };
+}
+
+function renderMayportChop() {
+  const row = document.getElementById('mayport-chop-row');
+  const pill = document.getElementById('mayport-chop-pill');
+  const detail = document.getElementById('mayport-chop-detail');
+  const chop = computeMayportChop(state.marineConditions, state.backflowData, state.tidesData);
+  state.mayportChop = chop;
+  if (!row || !pill || !detail) return;
+
+  row.classList.remove('hidden');
+  pill.className = chop.status === 'warn'
+    ? 'chop-pill chop-pill-warn'
+    : (chop.status === 'calm' ? 'chop-pill chop-pill-calm' : 'chop-pill chop-pill-muted');
+  pill.textContent = chop.pillText;
+  detail.textContent = chop.detail;
+}
+
+function computeLaunchIndex(marine, backflow = state.backflowData, hullKey = state.hull) {
+  const hull = getHullProfile(hullKey);
   const nws = marine?.nws || {};
   const mp = marine?.mayport || {};
   const buoy = marine?.buoy || {};
@@ -1029,63 +1386,105 @@ function computeLaunchIndex(marine) {
   const periodSec = Number.isFinite(Number(buoy.periodSec)) ? Number(buoy.periodSec) : null;
   const windKt = Number.isFinite(Number(mp.windSpeedKt)) ? Number(mp.windSpeedKt) : null;
   const gustKt = Number.isFinite(Number(mp.windGustKt)) ? Number(mp.windGustKt) : null;
+  const absCfs = backflow && Number.isFinite(Number(backflow.latest_cfs))
+    ? Math.abs(Number(backflow.latest_cfs))
+    : null;
 
   const reasons = [];
   if (hasAdvisory) reasons.push(`NWS AMZ452 ${nws.alerts[0].event}`);
+  if (windKt !== null) reasons.push(`Wind ${windKt.toFixed(0)} kt${mp.windDirCard ? ` ${mp.windDirCard}` : ''}${gustKt ? ` (gusts ${gustKt.toFixed(0)} kt)` : ''}`);
   if (swellFt !== null) reasons.push(`Buoy 41117 ${swellFt} ft${periodSec ? ` @ ${periodSec}s` : ''}`);
-  if (windKt !== null) reasons.push(`Mayport wind ${windKt.toFixed(0)} kt${gustKt ? ` (gusts ${gustKt.toFixed(0)} kt)` : ''}`);
+  if (absCfs !== null && (hull.key === 'kayak' || hull.key === 'skiff')) {
+    reasons.push(`USGS flow ${Number(backflow.latest_cfs).toLocaleString()} cfs`);
+  }
 
-  const steepChop = swellFt !== null && periodSec !== null && swellFt >= 3.5 && periodSec <= 7;
-  const moderateChop = swellFt !== null && periodSec !== null && swellFt >= 2.5 && periodSec <= 6;
+  const steepChop = swellFt !== null && periodSec !== null && swellFt >= (hull.cautionSwell * 0.72) && periodSec <= 7;
+  const moderateChop = swellFt !== null && periodSec !== null && swellFt >= (hull.goSwell * 0.85) && periodSec <= 6;
+  const opposingChop = state.mayportChop?.opposing === true && hull.key !== 'bank';
 
   if (
     hasAdvisory ||
-    (swellFt !== null && swellFt >= 5.0) ||
-    steepChop ||
-    (windKt !== null && windKt >= 18) ||
-    (gustKt !== null && gustKt >= 22)
+    (swellFt !== null && swellFt >= hull.cautionSwell) ||
+    (hull.key !== 'bank' && steepChop) ||
+    (windKt !== null && windKt >= hull.cautionWind) ||
+    (gustKt !== null && gustKt >= hull.cautionGust) ||
+    (absCfs !== null && absCfs >= hull.roughCfs) ||
+    (opposingChop && (hull.key === 'kayak' || hull.key === 'skiff'))
   ) {
     return {
       tier: 'inshore',
-      shortLabel: 'STAY INSHORE',
-      badgeText: 'STAY INSHORE • ROUGH INLET/OFFSHORE',
-      reason: `${reasons.join(' • ')} — Stick to protected Timucuan creeks, ICW, Trout or Ortega rivers.`,
+      shortLabel: `${hull.short}: NO-GO`,
+      badgeText: `${hull.label.toUpperCase()} • ${hull.key === 'bank' ? 'HOLD OFF' : 'STAY INSHORE'}`,
+      reason: `${reasons.join(' • ')} — ${hull.roughNote}`,
     };
   }
 
   if (
-    (swellFt !== null && swellFt >= 3.0) ||
-    moderateChop ||
-    (windKt !== null && windKt >= 12) ||
-    (gustKt !== null && gustKt >= 16)
+    (swellFt !== null && swellFt >= hull.goSwell) ||
+    (hull.key !== 'bank' && moderateChop) ||
+    (windKt !== null && windKt >= hull.goWind) ||
+    (gustKt !== null && gustKt >= hull.goGust) ||
+    (absCfs !== null && absCfs >= hull.cautionCfs) ||
+    opposingChop
   ) {
     return {
       tier: 'caution',
-      shortLabel: 'CAUTION',
-      badgeText: 'CAUTION • MODERATE SWELL / CHOP',
-      reason: `${reasons.join(' • ')} — Manageable for larger hulls; use caution at Mayport Inlet & kayaks stay inside creeks.`,
+      shortLabel: `${hull.short}: CAUTION`,
+      badgeText: `${hull.label.toUpperCase()} • CAUTION`,
+      reason: `${reasons.join(' • ')} — ${hull.cautionNote}`,
     };
   }
 
   if (swellFt === null && windKt === null && !nws.live) {
     return {
       tier: 'caution',
-      shortLabel: 'VERIFY VHF',
-      badgeText: 'CAUTION • LIVE MARINE TELEMETRY OFFLINE',
-      reason: 'Check VHF Ch 16 / NOAA Weather Radio before crossing Mayport Inlet.',
+      shortLabel: `${hull.short}: VHF`,
+      badgeText: `${hull.label.toUpperCase()} • LIVE TELEMETRY OFFLINE`,
+      reason: 'Check VHF Ch 16 / NOAA Weather Radio before launching.',
     };
   }
 
   return {
     tier: 'go',
-    shortLabel: 'GO',
-    badgeText: 'GO • FAVORABLE LAUNCH & SWELL',
-    reason: `${reasons.join(' • ')} — Clean nearshore & inlet launch window; still watch Mayport tidal rips.`,
+    shortLabel: `${hull.short}: GO`,
+    badgeText: `${hull.label.toUpperCase()} • GO`,
+    reason: `${reasons.join(' • ')} — ${hull.goNote}`,
   };
 }
 
+function applyHullSelection(hullKey, { persist = true } = {}) {
+  const valid = hullKey in HULL_PROFILES ? hullKey : 'bay';
+  state.hull = valid;
+  if (persist) {
+    try {
+      localStorage.setItem('duvalwaters_hull', valid);
+    } catch {}
+  }
+  document.querySelectorAll('.hull-btn[data-hull]').forEach((btn) => {
+    const active = btn.dataset.hull === valid;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  renderMayportChop();
+  renderLaunchIndex();
+  renderBestBiteWindow();
+}
+
+function initHullToggle() {
+  let saved = 'bay';
+  try {
+    const raw = localStorage.getItem('duvalwaters_hull');
+    if (raw && raw in HULL_PROFILES) saved = raw;
+  } catch {}
+  applyHullSelection(saved, { persist: false });
+
+  document.querySelectorAll('.hull-btn[data-hull]').forEach((btn) => {
+    btn.addEventListener('click', () => applyHullSelection(btn.dataset.hull));
+  });
+}
+
 function renderLaunchIndex() {
-  const idx = computeLaunchIndex(state.marineConditions);
+  const idx = computeLaunchIndex(state.marineConditions, state.backflowData, state.hull);
   state.launchIndex = idx;
   const tierClass = idx.tier === 'go' ? 'launch-go' : (idx.tier === 'inshore' ? 'launch-inshore' : 'launch-caution');
 
@@ -1093,7 +1492,7 @@ function renderLaunchIndex() {
   const headerTxt = document.getElementById('header-launch-text');
   if (headerBtn) {
     headerBtn.className = `launch-index-pill ${tierClass}`;
-    headerBtn.title = `Swell & Launch Index: ${idx.badgeText}`;
+    headerBtn.title = `Go/No-Go by Hull: ${idx.badgeText}`;
   }
   if (headerTxt) headerTxt.textContent = idx.shortLabel;
 
@@ -1277,9 +1676,22 @@ async function loadMarineConditions() {
       ? `Gusts ${mp.windGustKt.toFixed(1)} kt`
       : 'NOAA Mayport 8720218';
 
-    document.getElementById('m-pressure').textContent = mp.pressureMb !== null && mp.pressureMb !== undefined
-      ? `${mp.pressureMb.toFixed(1)} mb`
-      : 'N/A';
+    if (mp.pressureMb !== null && mp.pressureMb !== undefined) {
+      let trend = 'Steady';
+      try {
+        const prev = JSON.parse(localStorage.getItem('duvalwaters_last_baro') || 'null');
+        if (prev && Number.isFinite(Number(prev.mb))) {
+          const delta = mp.pressureMb - Number(prev.mb);
+          if (delta <= -0.8) trend = 'Falling';
+          else if (delta >= 0.8) trend = 'Rising';
+        }
+        localStorage.setItem('duvalwaters_last_baro', JSON.stringify({ mb: mp.pressureMb, ts: Date.now() }));
+      } catch {}
+      state.baroTrend = trend;
+      document.getElementById('m-pressure').textContent = `${mp.pressureMb.toFixed(1)} mb`;
+    } else {
+      document.getElementById('m-pressure').textContent = 'N/A';
+    }
 
     document.getElementById('m-swell').textContent = buoy.swellFt !== null && buoy.swellFt !== undefined
       ? `${buoy.swellFt} ft`
@@ -1288,11 +1700,13 @@ async function loadMarineConditions() {
       ? `${buoy.periodSec}s period • ${buoy.waveDirCard || '—'} (${buoy.source === 'ndbc_live' ? 'Live' : 'Seed'})`
       : 'NDBC Buoy 41117';
 
+    renderMayportChop();
     renderLaunchIndex();
     renderBestBiteWindow();
   } catch {
     const updated = document.getElementById('marine-updated');
     if (updated) updated.textContent = 'Offline — live telemetry paused';
+    renderMayportChop();
     renderLaunchIndex();
     renderBestBiteWindow();
   }
@@ -1315,10 +1729,14 @@ async function loadBackflow() {
       badgeEl.textContent = bf.source === 'usgs_live' ? 'USGS LIVE' : 'SEED FALLBACK';
     }
     renderFlowSparkline(bf.recent_points || []);
+    renderMayportChop();
+    renderLaunchIndex();
     renderBestBiteWindow();
   } catch {
     const badgeEl = document.getElementById('backflow-badge');
     if (badgeEl) badgeEl.textContent = 'OFFLINE';
+    renderMayportChop();
+    renderLaunchIndex();
   }
 }
 
@@ -1361,9 +1779,13 @@ async function loadTides(stationId = '8720218') {
         </div>
       `;
     }).join('');
+    renderMayportChop();
+    renderLaunchIndex();
     renderBestBiteWindow();
   } catch {
     if (listEl) listEl.innerHTML = '<div class="muted-copy">Offline — tide predictions will refresh when back in signal.</div>';
+    renderMayportChop();
+    renderLaunchIndex();
     renderBestBiteWindow();
   }
 }
@@ -1408,7 +1830,7 @@ function renderFishGuide(fishList, query = '') {
   if (tbody) {
     tbody.innerHTML = rows.map((f) => `
       <tr>
-        <td><strong>${esc(f.species)}</strong><div class="muted-copy" style="margin-top:3px;">${esc(f.notes)}</div></td>
+        <td><strong>${esc(f.species)}</strong><div class="muted-copy">${esc(f.notes)}</div></td>
         <td><span class="mono-badge">${esc(f.size_limit)}</span></td>
         <td>${esc(f.bag_limit)}</td>
         <td>${esc(f.season)}</td>
@@ -1463,11 +1885,215 @@ function renderBonusDatasets(datasets) {
   `).join('');
 }
 
+// ---------------- Offline IndexedDB Auto-Tagged Catch Log ----------------
+function buildCatchAutoStamp(spotName = '') {
+  const hull = getHullProfile(state.hull);
+  const tide = getCurrentTidePhase();
+  const mp = state.marineConditions?.mayport || {};
+  const bf = state.backflowData;
+
+  const windStr = mp.windSpeedKt !== null && mp.windSpeedKt !== undefined
+    ? `${mp.windSpeedKt.toFixed(1)} kt ${mp.windDirCard || ''}${mp.windGustKt ? ` (gusts ${mp.windGustKt.toFixed(0)} kt)` : ''}`.trim()
+    : 'Offline / N/A';
+
+  const baroStr = mp.pressureMb !== null && mp.pressureMb !== undefined
+    ? `${mp.pressureMb.toFixed(1)} mb${state.baroTrend ? ` (${state.baroTrend})` : ''}`
+    : 'N/A';
+
+  const flowStr = bf && bf.latest_cfs !== null && bf.latest_cfs !== undefined
+    ? `${Number(bf.latest_cfs).toLocaleString()} cfs (${bf.flow_state || 'live'})`
+    : 'Offline / N/A';
+
+  return {
+    spot: spotName || state.data?.hotspots?.[state.selectedHotspotIdx]?.name || '',
+    hull: hull.label,
+    tidePhase: tide.label,
+    wind: windStr,
+    barometer: baroStr,
+    usgsFlow: flowStr,
+  };
+}
+
+function openCatchLogModal(spotName = '') {
+  const modal = document.getElementById('catch-log-modal');
+  const backdrop = document.getElementById('catch-log-backdrop');
+  const preview = document.getElementById('catch-autostamp-preview');
+  if (!modal || !backdrop) return;
+
+  state.catchSpotContext = spotName;
+  const stamp = buildCatchAutoStamp(spotName);
+  if (preview) {
+    preview.textContent = `Auto-stamp: ${stamp.hull} • ${stamp.tidePhase} • Wind ${stamp.wind} • Baro ${stamp.barometer} • Flow ${stamp.usgsFlow}${stamp.spot ? ` • ${stamp.spot}` : ''}`;
+  }
+
+  backdrop.classList.remove('hidden');
+  modal.classList.remove('hidden');
+  const speciesInput = document.getElementById('catch-species');
+  if (speciesInput) speciesInput.focus();
+}
+
+function closeCatchLogModal() {
+  const modal = document.getElementById('catch-log-modal');
+  const backdrop = document.getElementById('catch-log-backdrop');
+  if (modal) modal.classList.add('hidden');
+  if (backdrop) backdrop.classList.add('hidden');
+}
+
+function formatCatchTimestamp(iso) {
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return String(iso || '');
+  }
+}
+
+async function refreshCatchLog() {
+  state.catches = await listCatches();
+  renderCatchLog();
+}
+
+function renderCatchLog() {
+  const listEl = document.getElementById('catch-log-list');
+  const countEl = document.getElementById('catch-log-tab-count');
+  const rows = state.catches || [];
+  if (countEl) countEl.textContent = String(rows.length);
+  if (!listEl) return;
+
+  if (!rows.length) {
+    listEl.innerHTML = '<p class="muted-copy">No catches logged yet. Tap <strong>+ Log Catch</strong> here or on any Map hotspot to auto-tag your catch offline with tide phase, hull, wind, barometer &amp; USGS flow.</p>';
+    return;
+  }
+
+  listEl.innerHTML = rows.map((c) => {
+    const isConfirming = state.pendingDeleteCatchId === c.id;
+    const metaBits = [
+      formatCatchTimestamp(c.timestamp),
+      c.hull,
+      c.tidePhase,
+      `Wind ${c.wind}`,
+      `Baro ${c.barometer}`,
+      `Flow ${c.usgsFlow}`,
+    ].filter(Boolean);
+    return `
+      <article class="catch-row">
+        <div class="catch-row-top">
+          <strong class="catch-species-title">${esc(c.species)}</strong>
+          ${c.lengthIn !== null && c.lengthIn !== undefined
+            ? `<span class="catch-length-tag">${esc(c.lengthIn)} in</span>`
+            : ''}
+        </div>
+        ${c.spot || c.bait
+          ? `<p class="spot-fact">${c.spot ? `<strong>Spot:</strong> ${esc(c.spot)}` : ''}${c.spot && c.bait ? ' • ' : ''}${c.bait ? `<strong>Lure/Bait:</strong> ${esc(c.bait)}` : ''}</p>`
+          : ''}
+        ${c.note ? `<p class="spot-fact">${esc(c.note)}</p>` : ''}
+        <div class="catch-telemetry-line">${esc(metaBits.join(' • '))}</div>
+        <div class="catch-row-actions">
+          <span class="mono-muted">Saved locally (IndexedDB)</span>
+          <button
+            type="button"
+            class="btn-danger-ghost ${isConfirming ? 'confirming' : ''}"
+            data-delete-catch-id="${esc(c.id)}"
+            aria-label="${isConfirming ? 'Confirm delete catch' : 'Delete catch'}"
+          >${isConfirming ? 'Tap Again to Delete' : 'Delete'}</button>
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('[data-delete-catch-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = btn.dataset.deleteCatchId;
+      if (state.pendingDeleteCatchId !== id) {
+        state.pendingDeleteCatchId = id;
+        renderCatchLog();
+        return;
+      }
+      state.pendingDeleteCatchId = null;
+      await deleteCatch(id);
+      await refreshCatchLog();
+      showMapToast('Catch removed from local log.', 2400);
+    });
+  });
+}
+
+function initCatchLog(fishGuide = []) {
+  const datalist = document.getElementById('catch-species-list');
+  if (datalist && Array.isArray(fishGuide)) {
+    datalist.innerHTML = fishGuide
+      .map((f) => `<option value="${esc(f.species)}"></option>`)
+      .join('');
+  }
+
+  const openBtn = document.getElementById('open-catch-log-btn');
+  const closeBtn = document.getElementById('close-catch-modal-btn');
+  const cancelBtn = document.getElementById('cancel-catch-modal-btn');
+  const backdrop = document.getElementById('catch-log-backdrop');
+  const form = document.getElementById('catch-log-form');
+  const exportJsonBtn = document.getElementById('export-catches-json-btn');
+  const exportCsvBtn = document.getElementById('export-catches-csv-btn');
+
+  if (openBtn) openBtn.addEventListener('click', () => openCatchLogModal(''));
+  if (closeBtn) closeBtn.addEventListener('click', closeCatchLogModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeCatchLogModal);
+  if (backdrop) backdrop.addEventListener('click', closeCatchLogModal);
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const speciesEl = document.getElementById('catch-species');
+      const lengthEl = document.getElementById('catch-length');
+      const baitEl = document.getElementById('catch-bait');
+      const noteEl = document.getElementById('catch-note');
+      const species = String(speciesEl?.value || '').trim();
+      if (!species) return;
+
+      const stamp = buildCatchAutoStamp(state.catchSpotContext);
+      await addCatch({
+        species,
+        lengthIn: lengthEl?.value ?? '',
+        bait: baitEl?.value ?? '',
+        note: noteEl?.value ?? '',
+        ...stamp,
+      });
+      form.reset();
+      closeCatchLogModal();
+      await refreshCatchLog();
+      showMapToast(`Logged ${species} offline (IndexedDB).`, 3000);
+    });
+  }
+
+  const ymdStamp = () => {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  };
+
+  if (exportJsonBtn) {
+    exportJsonBtn.addEventListener('click', () => {
+      const json = buildCatchesJson(state.catches || []);
+      downloadExportBlob(json, `duvalwaters-catch-log-${ymdStamp()}.json`, 'application/json');
+    });
+  }
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => {
+      const csv = buildCatchesCsv(state.catches || []);
+      downloadExportBlob(csv, `duvalwaters-catch-log-${ymdStamp()}.csv`, 'text/csv;charset=utf-8');
+    });
+  }
+
+  refreshCatchLog();
+}
+
 // ---------------- App Bootstrap ----------------
 async function bootstrap() {
   initPWA();
   initThemeToggle();
   initTabs();
+  initHullToggle();
   initBottomSheet();
 
   // Fetch bootstrap + dedicated offline-cached guides
@@ -1501,6 +2127,7 @@ async function bootstrap() {
   renderPermits(boot.permits || []);
   renderBaitShops(boot.baitShops || []);
   renderBonusDatasets(boot.bonusDatasets || []);
+  initCatchLog(boot.fishGuide || []);
 
   const fishSearch = document.getElementById('fish-search');
   if (fishSearch) {

@@ -1,4 +1,4 @@
-# DuvalWaters Design System (v1.5.0 — Mobile-First De-Boxed On-The-Water)
+# DuvalWaters Design System (v1.6.0 — Mobile-First De-Boxed On-The-Water)
 
 ## 1. Breakpoints & Viewport Discipline
 - **Primary Target:** `375px–430px` phone screens (iPhone SE/14 Pro/15 Pro, Pixel 7/8) held one-handed on a boat, kayak, pier, or creek bank.

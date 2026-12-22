@@ -185,10 +185,24 @@
               <span id="marine-updated" class="mono-muted">Updating...</span>
             </div>
 
+            <!-- Go/No-Go by Hull One-Tap Toggle -->
+            <div class="hull-toggle-wrap" role="group" aria-label="Select hull type for Launch Index">
+              <button type="button" class="hull-btn" data-hull="kayak" aria-pressed="false">Kayak</button>
+              <button type="button" class="hull-btn" data-hull="skiff" aria-pressed="false">Flats Skiff</button>
+              <button type="button" class="hull-btn active" data-hull="bay" aria-pressed="true">Bay Boat</button>
+              <button type="button" class="hull-btn" data-hull="bank" aria-pressed="false">Bank/Pier</button>
+            </div>
+
             <!-- Swell & Launch Index Bar -->
             <div class="launch-index-banner" aria-live="polite">
               <span id="tides-launch-pill" class="launch-badge launch-loading">CHECKING LAUNCH INDEX</span>
-              <p id="tides-launch-reason" class="launch-reason">Analyzing NWS AMZ452 advisories, Mayport wind &amp; Buoy 41117 swell...</p>
+              <p id="tides-launch-reason" class="launch-reason">Analyzing NWS AMZ452 advisories, Mayport wind, Buoy 41117 swell &amp; USGS flow...</p>
+            </div>
+
+            <!-- Wind-vs-Tide Mayport Chop Indicator -->
+            <div id="mayport-chop-row" class="chop-status-row hidden" aria-live="polite">
+              <span id="mayport-chop-pill" class="chop-pill"></span>
+              <span id="mayport-chop-detail" class="chop-detail"></span>
             </div>
 
             <div id="nws-advisory-banner" class="advisory-banner advisory-loading">
@@ -283,36 +297,53 @@
               <h2>2026 NE Florida Fish &amp; Size Guide</h2>
               <span class="pill pill-teal">OFFLINE CACHED</span>
             </div>
-            <p class="sub">FWC Atlantic / NE Region recreational limits. Cached on-device for zero-signal creeks &amp; offshore reefs. Always verify <a href="https://myfwc.com/fishing/saltwater/recreational/" target="_blank" rel="noopener noreferrer">MyFWC.com</a> before harvesting.</p>
+            <p class="sub">FWC Atlantic / NE Region recreational limits plus your 100% offline local Catch Log. Always verify <a href="https://myfwc.com/fishing/saltwater/recreational/" target="_blank" rel="noopener noreferrer">MyFWC.com</a> before harvesting.</p>
           </div>
 
-          <div class="filter-bar">
-            <input
-              type="search"
-              id="fish-search"
-              class="search-input"
-              placeholder="Search Redfish, Trout, Flounder, bait..."
-              aria-label="Filter fish species"
-            />
-            <span id="fish-count" class="mono-badge">0 species</span>
+          <div class="segmented-bar" role="tablist" aria-label="Fish guide or offline catch log">
+            <button type="button" class="seg-btn active" data-subtab="fish-guide" role="tab" aria-selected="true">2026 FWC Guide</button>
+            <button type="button" class="seg-btn" data-subtab="catch-log" role="tab" aria-selected="false">My Catch Log (<span id="catch-log-tab-count">0</span>)</button>
           </div>
 
-          <!-- Mobile Card Stack (<1024px) & Desktop Table (>=1024px) -->
-          <div id="fish-cards" class="fish-card-grid"></div>
-          <div class="table-wrap desktop-only-table">
-            <table>
-              <thead>
-                <tr>
-                  <th>Species</th>
-                  <th>Size / Slot</th>
-                  <th>Daily Bag</th>
-                  <th>Season</th>
-                  <th>Best Local Bait</th>
-                  <th>FWC Rule</th>
-                </tr>
-              </thead>
-              <tbody id="fish-tbody"></tbody>
-            </table>
+          <div id="subpanel-fish-guide" class="subpanel active">
+            <div class="filter-bar">
+              <input
+                type="search"
+                id="fish-search"
+                class="search-input"
+                placeholder="Search Redfish, Trout, Flounder, bait..."
+                aria-label="Filter fish species"
+              />
+              <span id="fish-count" class="mono-badge">0 species</span>
+            </div>
+
+            <!-- Mobile Card Stack (<1024px) & Desktop Table (>=1024px) -->
+            <div id="fish-cards" class="fish-card-grid"></div>
+            <div class="table-wrap desktop-only-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Species</th>
+                    <th>Size / Slot</th>
+                    <th>Daily Bag</th>
+                    <th>Season</th>
+                    <th>Best Local Bait</th>
+                    <th>FWC Rule</th>
+                  </tr>
+                </thead>
+                <tbody id="fish-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="subpanel-catch-log" class="subpanel">
+            <div class="catch-toolbar">
+              <button type="button" id="open-catch-log-btn" class="btn-primary">+ Log Catch</button>
+              <button type="button" id="export-catches-json-btn" class="btn-secondary">Export JSON</button>
+              <button type="button" id="export-catches-csv-btn" class="btn-secondary">Export CSV</button>
+            </div>
+            <p class="muted-copy catch-privacy-note">Stored locally on this device in IndexedDB — works with zero cell signal, zero login, and auto-stamps hull, tide phase, NWS wind, barometer &amp; USGS flow.</p>
+            <div id="catch-log-list" class="catch-log-list"></div>
           </div>
         </div>
       </section>
@@ -411,6 +442,84 @@
         </div>
       </section>
     </main>
+
+    <!-- Offline Catch Log Slide-Up Sheet (IndexedDB only, zero backend) -->
+    <div id="catch-log-backdrop" class="catch-backdrop hidden" aria-hidden="true"></div>
+    <section
+      id="catch-log-modal"
+      class="catch-sheet hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="catch-modal-title"
+    >
+      <div class="catch-sheet-head">
+        <div>
+          <span class="sheet-kicker">OFFLINE INDEXEDDB LOG</span>
+          <h3 id="catch-modal-title">Log Catch</h3>
+        </div>
+        <button type="button" id="close-catch-modal-btn" class="icon-btn" aria-label="Close catch log form">✕</button>
+      </div>
+
+      <form id="catch-log-form" class="catch-form">
+        <div class="catch-field">
+          <label for="catch-species">Species</label>
+          <input
+            type="text"
+            id="catch-species"
+            class="search-input"
+            list="catch-species-list"
+            placeholder="Red Drum (Redfish), Spotted Seatrout..."
+            required
+            maxlength="80"
+          />
+          <datalist id="catch-species-list"></datalist>
+        </div>
+
+        <div class="catch-row-2">
+          <div class="catch-field">
+            <label for="catch-length">Approx. Length (in)</label>
+            <input
+              type="number"
+              id="catch-length"
+              class="search-input"
+              inputmode="decimal"
+              step="0.5"
+              min="1"
+              max="120"
+              placeholder="e.g. 21.5"
+            />
+          </div>
+          <div class="catch-field">
+            <label for="catch-bait">Lure / Bait</label>
+            <input
+              type="text"
+              id="catch-bait"
+              class="search-input"
+              placeholder="Live shrimp, 3 in paddle tail..."
+              maxlength="120"
+            />
+          </div>
+        </div>
+
+        <div class="catch-field">
+          <label for="catch-note">Optional Note</label>
+          <textarea
+            id="catch-note"
+            class="search-input catch-textarea"
+            rows="2"
+            placeholder="Oyster bar edge, released healthy, creek mouth..."
+            maxlength="280"
+          ></textarea>
+        </div>
+
+        <div id="catch-autostamp-preview" class="catch-autostamp-preview"></div>
+
+        <div class="action-row">
+          <button type="submit" class="btn-primary">Save Catch Offline</button>
+          <button type="button" id="cancel-catch-modal-btn" class="btn-secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
 
     <!-- Sticky 5-Tab Mobile Bottom Nav Bar (<1024px) -->
     <nav class="bottom-nav" aria-label="Mobile navigation">

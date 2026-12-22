@@ -2,6 +2,14 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.6.0] — 2026-12-22
+### Go/No-Go by Hull, Mayport Chop Alert, Offline Catch Log, Clean-Water Fallback & De-Boxed UI
+- **Go/No-Go by Hull Toggle:** Added a 4-option segmented pill (`Kayak`, `Flats Skiff`, `Bay Boat`, `Bank/Pier`, persisted in `localStorage`) that recomputes the Launch Index badge and plain-English verdict client-side using hull-tuned NWS wind/gusts, Buoy 41117 swell/chop, and USGS river flow thresholds.
+- **Wind-vs-Tide Mayport Chop Indicator:** Added opposing-flow detection comparing live Mayport wind direction/speed against St. Johns / Mayport flood vs. ebb phase, displaying a compact `⚠ Stacking chop at Mayport` warning pill when wind directly opposes tide above 12 kt (with graceful stale/offline fallback).
+- **Auto-Tagged Offline Catch Log (`public/js/catch_log.js`):** Added a pure client-side IndexedDB (`duvalwaters_catch_log_v1`) catch log with a slide-up form (`+ Log Catch`), automatic stamping of timestamp, hull, tide phase, NWS wind/gusts, barometric trend, and USGS river flow, hairline-divided editorial rows, 2-tap delete confirmation, and safe JSON/CSV local export.
+- **Clean-Water Fallback Helper:** Added proximity checks against active FWC Red Tide (`severity !== 'clear'`) and FDEP Blue-Green Algal Bloom layers when tapping any hotspot or boat ramp, showing a 1-tap `Nearest Clean Spot` chip using straight-line distance from local data.
+- **De-Boxed UI & PWA v1.6:** Applied `--hairline` / `--hud-bg` / `--hud-blur` tokens, forced opaque `#FFFFFF` HUD surfaces in Sunlight Mode and `prefers-reduced-transparency`, bumped Service Worker cache to `duvalwaters-offline-v1.6` (bypassing `/health`, `/healthz`, `/api/health`), aligned `types/api.d.ts` (`ipRateLimitStore?: unknown`), and updated `npm run export-audit` to emit `exports/DuvalWaters_Audit_Snapshot_v1.6.0_YYYYMMDD.zip`.
+
 ## [1.5.0] — 2026-12-14
 ### Angler Intelligence, NOAA Shipwrecks & FWC Red Tide Expansion
 - **NOAA Charted Shipwrecks Layer (`GET /api/layers/shipwrecks`):** Added `fetchNOAAShipwrecks()` in `server/fwc_poller.js` querying NOAA ENC Direct (`enc_approach/MapServer/39`) with `dedupeFetch`, 60-minute cache, stale/offline fallback, and lazy map toggle + `esc()`-escaped detail cards.

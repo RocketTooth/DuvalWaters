@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "updatedAt": "2026-12-22",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -18,6 +18,7 @@
       "public/sw.js",
       "public/css/styles.css",
       "public/js/app.js",
+      "public/js/catch_log.js",
       "public/vendor/leaflet/leaflet.css",
       "public/vendor/leaflet/leaflet.js",
       "public/vendor/leaflet/images/marker-icon.png",
@@ -62,8 +63,8 @@
     ]
   },
   "activeApiRoutes": [
-    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.5.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
-    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.5.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.6.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.6.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
     { "method": "GET", "path": "/api/bootstrap", "purpose": "All 6 core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 resident + non-resident permits, NOAA/USGS/NDBC seeds, bonus datasets)" },
     { "method": "GET", "path": "/api/fish-guide", "purpose": "Offline-cacheable 2026 NE Florida FWC Fish & Size Guide" },
     { "method": "GET", "path": "/api/permits", "purpose": "Offline-cacheable 2026 Florida Resident & Non-Resident Fishing Permits" },
@@ -212,7 +213,9 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.5",
+    "cacheName": "duvalwaters-offline-v1.6",
+    "healthProbesBypassed": ["/health", "/healthz", "/api/health"],
+    "clientIndexedDbStore": "duvalwaters_catch_log_v1 (offline auto-tagged catch log with JSON/CSV export)",
     "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",
     "precachedFiles": [
       "/",
@@ -220,6 +223,7 @@
       "/manifest.json",
       "/css/styles.css",
       "/js/app.js",
+      "/js/catch_log.js",
       "/vendor/leaflet/leaflet.css",
       "/vendor/leaflet/leaflet.js",
       "/vendor/leaflet/images/marker-icon.png",

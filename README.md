@@ -1,4 +1,4 @@
-# DuvalWaters — Mobile-First Jacksonville River, Creek, Tide & Angler GIS (v1.5.0)
+# DuvalWaters — Mobile-First Jacksonville River, Creek, Tide & Angler GIS (v1.6.0)
 
 Part of the **Duval Civic-Tech Suite** (`DuvalRadar` • `DuvalWaters` • `DuvalPulse`). Built mobile-first for `375px–430px` phones on the water (scaling to desktop split-screen at `>=1024px`), security-hardened with strict self-hosted `helmet` CSP, production-gated CORS, dual-layer `express-rate-limit` (composite key + IP ceiling) with unthrottled `/healthz` & `/api/health` probes, and powered 100% by zero-key public federal, state, and municipal APIs.
 
@@ -9,13 +9,15 @@ Part of the **Duval Civic-Tech Suite** (`DuvalRadar` • `DuvalWaters` • `Duva
   - 9 verified local Jacksonville bait & tackle shops and 8 USGS streamgages.
   - Toggleable bonus GIS layers (cached 10–60 min server-side with RFC 6585/9110 `Retry-After` + jittered exponential backoff): **FWC Artificial Reefs**, **NOAA Charted Shipwrecks (ENC Approach MapServer/39)**, **FWC Manatee & Boating Speed Zones (MapServers 9 & 10)**, **FDEP Daily Blue-Green Algal Bloom Site Visits**, and **FWC Red Tide / *Karenia brevis* (HAB MapServer/7)**.
 - **Live Tides, Swell & Launch Index, Best 3-Hour Bite Window & St. Johns Backflow:**
-  - **Go / Caution / Stay Inshore Swell & Launch Index** pill in both Map header and Tides tab combining NWS `AMZ452` advisories, Mayport wind/gusts, and NDBC Buoy `41117` swell/period.
+  - **Go/No-Go by Hull Launch Index** (4-option `Kayak` / `Flats Skiff` / `Bay Boat` / `Bank/Pier` toggle persisted in `localStorage`) + **Wind-vs-Tide Mayport Chop Indicator** (`Stacking chop at Mayport` when opposing wind exceeds 12 kt against flood/ebb).
+  - **Auto-Tagged Offline Catch Log** (client-side IndexedDB only, zero login/backend) auto-stamping timestamp, hull, tide phase, NWS wind/gusts, barometric trend, and USGS river flow with JSON/CSV export.
+  - **Clean-Water Fallback Helper:** 1-tap `Nearest Clean Spot` chip on hotspots/ramps flagged near active FWC Red Tide or FDEP Blue-Green Algal Blooms.
   - **Best 3-Hour Bite Window Today** tactical card combining NOAA CO-OPS tides, USGS `02246500` backflow state, water temp, barometer, and swell.
   - Live **Marine Conditions Strip** pulling NWS Marine Zone `AMZ452` advisories, NOAA CO-OPS Mayport (`8720218`) water temp/wind/barometer, and NDBC Waverider Buoy `41117` swell height/period.
   - Live USGS Site `02246500` St. Johns River reversing discharge + 24-hr sparkline.
   - 4-station NOAA Tide Lag switcher (`8720218` Mayport → `8720219` Dames Pt → `8720226` Main St → `8720357` Ortega).
 - **Offline-First 2026 FWC Fish Guide & Florida Permits:**
-  - PWA `manifest.json` + Service Worker (`public/sw.js`, `duvalwaters-offline-v1.5`) precaching `data/fish_guide_2026.json` and `data/permits_2026.json` for zero-signal creeks and offshore reefs (while never caching `/health`, `/healthz`, or `/api/health`).
+  - PWA `manifest.json` + Service Worker (`public/sw.js`, `duvalwaters-offline-v1.6`) precaching `data/fish_guide_2026.json`, `data/permits_2026.json`, and `public/js/catch_log.js` for zero-signal creeks and offshore reefs (while never caching `/health`, `/healthz`, or `/api/health`).
 - **De-Boxed Dark Marine UI & Glare-Defeating Sunlight Mode:**
   - Single-axis hairline dividers across Tides, Fish Guide, and Bait & Permits, `tabular-nums` telemetry, and translucent HUD pills in Dark Marine mode only.
   - One-tap high-contrast Sunlight Mode toggle forces opaque `#FFFFFF` surfaces and swaps the zero-key Esri basemap from **Esri World Dark Gray Base + Reference** to **Esri World Street Map**.
@@ -41,4 +43,4 @@ Open `http://localhost:3001` (health probes: `GET`/`HEAD` `/healthz` and `/api/h
 ```powershell
 npm run export-audit
 ```
-Creates `exports/DuvalWaters_Audit_Snapshot_YYYYMMDD.zip` containing `server/`, `public/`, `data/`, `docs/`, `types/`, `package.json`, `package-lock.json`, `tsconfig.json`, `render.yaml`, `.gitignore`, `.env.example`, and `README.md` while strictly excluding `node_modules/`, `.env`, `.env.*` (except `.env.example`), `*.db*`, `*.sqlite*`, `*.key`, `*.pem`, `exports/`, `.git/`, and `_backups/`.
+Creates `exports/DuvalWaters_Audit_Snapshot_v1.6.0_YYYYMMDD.zip` containing `server/`, `public/`, `data/`, `docs/`, `types/`, `package.json`, `package-lock.json`, `tsconfig.json`, `render.yaml`, `.gitignore`, `.env.example`, and `README.md` while strictly excluding `node_modules/`, `.env`, `.env.*` (except `.env.example`), `*.db*`, `*.sqlite*`, `*.key`, `*.pem`, `exports/`, `.git/`, and `_backups/`.

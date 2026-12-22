@@ -1,6 +1,6 @@
 /**
  * DuvalWaters Audit Snapshot Exporter (`npm run export-audit`)
- * Builds exports/DuvalWaters_Audit_Snapshot_YYYYMMDD.zip containing:
+ * Builds exports/DuvalWaters_Audit_Snapshot_v<version>_YYYYMMDD.zip containing:
  *   server/, public/, data/, docs/, types/, package.json, package-lock.json,
  *   tsconfig.json, render.yaml, .gitignore, .env.example, README.md
  * Strictly excludes: node_modules/, .env, .env.* (except .env.example),
@@ -68,9 +68,11 @@ async function copyFiltered(src, dst, rootBase) {
 }
 
 async function main() {
+  const pkg = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8'));
+  const version = pkg.version || '1.6.0';
   const now = new Date();
   const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
-  const zipName = `DuvalWaters_Audit_Snapshot_${ymd}.zip`;
+  const zipName = `DuvalWaters_Audit_Snapshot_v${version}_${ymd}.zip`;
   const zipPath = path.join(EXPORTS_DIR, zipName);
 
   await fs.mkdir(EXPORTS_DIR, { recursive: true });
