@@ -1,10 +1,10 @@
 /**
- * DuvalWaters Offline Service Worker (v1.7.0)
+ * DuvalWaters Offline Service Worker (v1.7.1)
  * Precaches the app shell, self-hosted Leaflet 1.9.4 assets, PWA icons, offline
  * catch log module, and 2026 FWC Fish Guide & Florida Permits JSON so anglers
  * can verify size/bag limits, permits, and catches without cell reception.
  */
-const CACHE_NAME = 'duvalwaters-offline-v1.7';
+const CACHE_NAME = 'duvalwaters-offline-v1.7.1';
 
 const OFFLINE_ASSETS = [
   '/',
@@ -33,7 +33,9 @@ const OFFLINE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => Promise.allSettled(OFFLINE_ASSETS.map((url) => cache.add(url))))
+      .then((cache) => Promise.allSettled(
+        OFFLINE_ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })))
+      ))
       .then(() => self.skipWaiting())
   );
 });

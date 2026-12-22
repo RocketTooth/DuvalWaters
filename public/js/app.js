@@ -1,5 +1,5 @@
 /**
- * DuvalWaters v1.7.0 — Option A: Precision Chartplotter HUD Client Application
+ * DuvalWaters v1.7.1 — Option A: Precision Chartplotter HUD Client Application
  * Zero inline scripts; self-hosted Leaflet 1.9.4; strict HTML escaping; Sunlight Mode;
  * Go/No-Go by Hull Launch Index; Wind-vs-Tide Mayport Chop Indicator; Offline IndexedDB
  * Auto-Tagged Catch Log; Clean-Water Fallback Helper; 64px peek sheet; lazy GIS layers.
@@ -202,8 +202,21 @@ function showMapToast(message, durationMs = 4200) {
 // ---------------- Service Worker & Online/Offline Status ----------------
 function initPWA() {
   if ('serviceWorker' in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     });
   }
 

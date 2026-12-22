@@ -2,6 +2,11 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.7.1] — 2026-12-22
+### Automatic Service Worker Update Reload
+- Added guarded `controllerchange` auto-reload + `{ updateViaCache: 'none' }` registration and `reg.update()` in `public/js/app.js` so returning users automatically reload onto new releases without needing a manual hard refresh.
+- Updated `public/sw.js` (`duvalwaters-offline-v1.7.1`) to precache with `{ cache: 'reload' }` and set `Cache-Control: no-cache` on `index.html` alongside `sw.js` in `server/index.js`.
+
 ## [1.7.0] — 2026-12-22
 ### Option A — Precision Chartplotter HUD Redesign
 - **~21% Fixed Chrome / ~79% Visible Map Canvas (375px):** Tightened top header (`48px`), bottom nav (`54px`), and collapsed Map peek sheet (`64px`) with a single compact row + tap-to-expand toggle.

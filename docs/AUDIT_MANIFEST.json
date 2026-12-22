@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "updatedAt": "2026-12-22",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -213,7 +213,8 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.7",
+    "cacheName": "duvalwaters-offline-v1.7.1",
+    "autoReloadOnUpdate": true,
     "healthProbesBypassed": ["/health", "/healthz", "/api/health"],
     "clientIndexedDbStore": "duvalwaters_catch_log_v1 (offline auto-tagged catch log with JSON/CSV export)",
     "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",

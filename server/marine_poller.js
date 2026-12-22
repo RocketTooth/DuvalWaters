@@ -1,5 +1,5 @@
 /**
- * DuvalWaters Live Marine & Hydrology Telemetry Poller (v1.7.0 — Zero API Keys)
+ * DuvalWaters Live Marine & Hydrology Telemetry Poller (v1.7.1 — Zero API Keys)
  * - NOAA CO-OPS Tides & Meteorological Products (Mayport 8720218 chain, America/New_York dates)
  * - USGS Instantaneous Values (Site 02246500: St. Johns River reversing discharge)
  * - NWS Marine Weather Alerts (Zone AMZ452 with NWS-compliant contact User-Agent)
@@ -10,7 +10,7 @@
 
 const APP_URL = process.env.APP_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'https://duvalwaters.app';
 const APP_EMAIL = process.env.APP_CONTACT_EMAIL || 'support@duvalwaters.app';
-const USER_AGENT = `DuvalWaters-App/1.7.0 (${APP_URL}; contact: ${APP_EMAIL})`;
+const USER_AGENT = `DuvalWaters-App/1.7.1 (${APP_URL}; contact: ${APP_EMAIL})`;
 const FETCH_TIMEOUT_MS = 15000;
 const TTL_1_MIN = 60 * 1000;
 const TTL_15_MIN = 15 * 60 * 1000;
