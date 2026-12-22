@@ -1,4 +1,4 @@
-# DuvalWaters Design System (v1.7.0 — Option A: Precision Chartplotter HUD)
+# DuvalWaters Design System (v1.8.0 — Option A: Precision Chartplotter HUD)
 
 ## 1. Breakpoints, Chartplotter Chrome Budget & Viewport Discipline
 - **Primary Target:** `375px–430px` phone screens held one-handed on a boat, kayak, pier, or creek bank.
@@ -28,7 +28,8 @@
 - **Bold Tabular Telemetry:** `font-variant-numeric: tabular-nums` + bold weight on tides, wind, gusts, barometer, swell, flow, counts, and catch lengths (`JetBrains Mono`).
 - **Minimum Touch Target:** `>=44px × 44px` across all nav buttons, HUD pills, hull chips, toggles, layer rows, and CTAs.
 - **Minimum Input Font Size:** `>=16px` on all `<input>` and `<textarea>` elements to prevent iOS auto-zoom.
-- **Zero Inline Scripts & Zero Inline Styles:** Helmet CSP enforces `script-src 'self'`; zero `style=` attributes in `public/index.html`.
+- **Zero External Font CDNs:** Uses native system geometric sans (`--font-display`, `--font-sans`) and monospace (`--font-mono`) stacks with zero `fonts.googleapis.com` / `fonts.gstatic.com` calls or CSP hosts.
+- **Zero Inline Scripts & Zero Inline Styles:** Helmet CSP enforces `script-src 'self'` and `font-src 'self'`; zero `style=` attributes in `public/index.html`.
 
 ## 4. Brand Assets
 - Official leaping-redfish emblem: `public/assets/brand/duvalwaters-logo.jpg`, `duvalwaters-icon-192.png`, and `duvalwaters-icon-512.png`.

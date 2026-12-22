@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "updatedAt": "2026-12-22",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -19,6 +19,7 @@
       "public/css/styles.css",
       "public/js/app.js",
       "public/js/catch_log.js",
+      "public/js/habitat_engine.js",
       "public/vendor/leaflet/leaflet.css",
       "public/vendor/leaflet/leaflet.js",
       "public/vendor/leaflet/images/marker-icon.png",
@@ -41,7 +42,9 @@
       "data/noaa_tides_seed.json",
       "data/usgs_gauges_seed.json",
       "data/ndbc_buoys_seed.json",
-      "data/bonus_free_water_datasets.json"
+      "data/bonus_free_water_datasets.json",
+      "data/nefl_habitat_bait_matrix_v1.json",
+      "data/nefl_angler_boating_glossary_v1.json"
     ],
     "docs": [
       "docs/DESIGN_SYSTEM.md",
@@ -63,13 +66,15 @@
     ]
   },
   "activeApiRoutes": [
-    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.7.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
-    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.7.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
-    { "method": "GET", "path": "/api/bootstrap", "purpose": "All 6 core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 resident + non-resident permits, NOAA/USGS/NDBC seeds, bonus datasets)" },
+    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.8.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.8.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET", "path": "/api/bootstrap", "purpose": "All core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 permits, NOAA/USGS/NDBC seeds, bonus datasets, NEFL habitat matrix, beginner glossary)" },
     { "method": "GET", "path": "/api/fish-guide", "purpose": "Offline-cacheable 2026 NE Florida FWC Fish & Size Guide" },
     { "method": "GET", "path": "/api/permits", "purpose": "Offline-cacheable 2026 Florida Resident & Non-Resident Fishing Permits" },
     { "method": "GET", "path": "/data/fish_guide_2026.json", "purpose": "Whitelisted static JSON route for Service Worker offline precache" },
     { "method": "GET", "path": "/data/permits_2026.json", "purpose": "Whitelisted static JSON route for Service Worker offline precache" },
+    { "method": "GET", "path": "/data/nefl_habitat_bait_matrix_v1.json", "purpose": "Offline-precached NEFL 84-cell Habitat-to-Bait Matrix & 9 NEFL FWC species rules" },
+    { "method": "GET", "path": "/data/nefl_angler_boating_glossary_v1.json", "purpose": "Offline-precached 44-entry Beginner Angler & Boating Glossary (6 categories)" },
     { "method": "GET", "path": "/api/live/tides", "purpose": "Live NOAA CO-OPS High/Low predictions using America/New_York dates (station allowlist: 8720218, 8720219, 8720226, 8720357) with seed fallback" },
     { "method": "GET", "path": "/api/live/backflow", "purpose": "Live USGS 02246500 St. Johns River reversing discharge & 24-pt sparkline" },
     { "method": "GET", "path": "/api/live/marine-conditions", "purpose": "Live Marine Conditions Strip (NWS AMZ452 + NOAA Mayport 8720218 met + NDBC Buoy 41117; 15m live / 1m fallback cache)" },
@@ -192,16 +197,14 @@
     "inlineScriptsAllowed": false,
     "selfHostedLeaflet": true,
     "cspAllowlistHosts": [
-      "fonts.googleapis.com",
-      "fonts.gstatic.com",
       "server.arcgisonline.com",
       "*.tile.openstreetmap.org"
     ],
     "cspDirectives": {
       "defaultSrc": ["'self'"],
       "scriptSrc": ["'self'"],
-      "styleSrc": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      "fontSrc": ["'self'", "https://fonts.gstatic.com"],
+      "styleSrc": ["'self'", "'unsafe-inline'"],
+      "fontSrc": ["'self'"],
       "imgSrc": ["'self'", "data:", "blob:", "https://server.arcgisonline.com", "https://*.tile.openstreetmap.org"],
       "connectSrc": ["'self'"],
       "manifestSrc": ["'self'"],
@@ -213,11 +216,11 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.7.1",
+    "cacheName": "duvalwaters-offline-v1.8",
     "autoReloadOnUpdate": true,
     "healthProbesBypassed": ["/health", "/healthz", "/api/health"],
     "clientIndexedDbStore": "duvalwaters_catch_log_v1 (offline auto-tagged catch log with JSON/CSV export)",
-    "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",
+    "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides, habitat matrix & glossary",
     "precachedFiles": [
       "/",
       "/index.html",
@@ -225,6 +228,7 @@
       "/css/styles.css",
       "/js/app.js",
       "/js/catch_log.js",
+      "/js/habitat_engine.js",
       "/vendor/leaflet/leaflet.css",
       "/vendor/leaflet/leaflet.js",
       "/vendor/leaflet/images/marker-icon.png",
@@ -239,7 +243,9 @@
       "/api/fish-guide",
       "/api/permits",
       "/data/fish_guide_2026.json",
-      "/data/permits_2026.json"
+      "/data/permits_2026.json",
+      "/data/nefl_habitat_bait_matrix_v1.json",
+      "/data/nefl_angler_boating_glossary_v1.json"
     ]
   },
   "mobileAndSunlightChecks": {

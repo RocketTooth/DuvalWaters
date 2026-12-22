@@ -1,5 +1,5 @@
 /**
- * DuvalWaters Security Middleware & Sanitization Utilities (v1.5.0)
+ * DuvalWaters Security Middleware & Sanitization Utilities (v1.8.0)
  * Configures strict self-hosted Helmet CSP, CORS allowlist, API rate limiting
  * with health-probe exemptions (DEC-01) and composite session/device keying (DEC-03),
  * and input/HTML escaping.
@@ -12,8 +12,8 @@ import rateLimit from 'express-rate-limit';
 export const CSP_DIRECTIVES = {
   defaultSrc: ["'self'"],
   scriptSrc: ["'self'"],
-  styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-  fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+  styleSrc: ["'self'", "'unsafe-inline'"],
+  fontSrc: ["'self'"],
   imgSrc: [
     "'self'",
     'data:',
@@ -31,8 +31,6 @@ export const CSP_DIRECTIVES = {
 };
 
 export const CSP_ALLOWLIST_HOSTS = [
-  'fonts.googleapis.com',
-  'fonts.gstatic.com',
   'server.arcgisonline.com',
   '*.tile.openstreetmap.org',
 ];

@@ -1,8 +1,7 @@
 /**
- * DuvalWaters v1.7.1 — Option A: Precision Chartplotter HUD Client Application
- * Zero inline scripts; self-hosted Leaflet 1.9.4; strict HTML escaping; Sunlight Mode;
- * Go/No-Go by Hull Launch Index; Wind-vs-Tide Mayport Chop Indicator; Offline IndexedDB
- * Auto-Tagged Catch Log; Clean-Water Fallback Helper; 64px peek sheet; lazy GIS layers.
+ * DuvalWaters v1.8.0 — Option A: Precision Chartplotter HUD Client Application
+ * Zero inline scripts; zero external font CDNs; self-hosted Leaflet 1.9.4; strict HTML escaping;
+ * NEFL Habitat-to-Bait Engine + Offline Glossary; Go/No-Go by Hull; Mayport Chop; Catch Log.
  */
 import {
   listCatches,
@@ -12,6 +11,14 @@ import {
   buildCatchesCsv,
   downloadExportBlob,
 } from './catch_log.js';
+import {
+  loadHabitatAndGlossary,
+  getSpotHabitatGuidance,
+  getCachedGlossary,
+  findGlossaryEntry,
+  buildGlossaryHighlightFragment,
+  FWC_OFFICIAL_URL,
+} from './habitat_engine.js';
 
 const HULL_PROFILES = {
   kayak: {
@@ -178,7 +185,15 @@ const state = {
   catchSpotContext: '',
   activeRedTideHazards: [],
   activeAlgalBloomHazards: [],
+  cachedReefs: [],
   enrichedRamps: null,
+  activeSpotContext: null,
+  habitatSeasonOverride: null,
+  habitatTideOverride: null,
+  habitatRigExpanded: false,
+  glossaryCategory: 'all',
+  glossaryQuery: '',
+  activeTooltipTerm: '',
   selectedHotspotIdx: 0,
   sheetSnap: 'peek',
   sunlight: false,
@@ -454,6 +469,495 @@ function initBottomSheet() {
   });
 }
 
+// ---------------- One-Time Habitat Coachmark & Offline Glossary UI ----------------
+const COACH_STORAGE_KEY = 'dw_coach_habitat_v1';
+const SEEN_WHATS_HERE_KEY = 'dw_seen_whats_here_v1';
+const SEASON_CYCLE = ['winter', 'spring', 'summer', 'fall'];
+const SEASON_LABELS = { winter: 'Winter', spring: 'Spring', summer: 'Summer', fall: 'Fall' };
+const TIDE_LABELS = { incoming: 'In', slack: 'Slack', outgoing: 'Out' };
+
+function dismissHabitatCoachmark() {
+  const el = document.getElementById('habitat-coachmark');
+  if (el) el.classList.add('hidden');
+  try {
+    localStorage.setItem(COACH_STORAGE_KEY, '1');
+  } catch {}
+}
+
+function initHabitatCoachmark() {
+  const el = document.getElementById('habitat-coachmark');
+  const btn = document.getElementById('coachmark-dismiss-btn');
+  if (!el) return;
+  let seen = false;
+  try {
+    seen = localStorage.getItem(COACH_STORAGE_KEY) === '1';
+  } catch {}
+  if (!seen) {
+    el.classList.remove('hidden');
+  }
+  if (btn) {
+    btn.addEventListener('click', dismissHabitatCoachmark);
+  }
+}
+
+function hasSeenWhatsHere() {
+  try {
+    return localStorage.getItem(SEEN_WHATS_HERE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markWhatsHereSeen() {
+  try {
+    localStorage.setItem(SEEN_WHATS_HERE_KEY, '1');
+  } catch {}
+  document.querySelectorAll('.whats-here-new-dot').forEach((dot) => dot.remove());
+}
+
+function renderGlossaryHighlightedText(el, text) {
+  if (!el) return;
+  el.textContent = '';
+  el.appendChild(buildGlossaryHighlightFragment(text, (entry) => openGlossaryTooltip(entry)));
+}
+
+function openGlossaryTooltip(entry) {
+  if (!entry) return;
+  const box = document.getElementById('glossary-micro-tooltip');
+  const termEl = document.getElementById('glossary-tip-term');
+  const defEl = document.getElementById('glossary-tip-def');
+  const exEl = document.getElementById('glossary-tip-example');
+  if (!box || !termEl || !defEl || !exEl) return;
+
+  state.activeTooltipTerm = entry.term || '';
+  termEl.textContent = entry.term || '';
+  defEl.textContent = entry.short_def || '';
+  exEl.textContent = entry.plain_example ? `Example: ${entry.plain_example}` : '';
+  box.classList.remove('hidden');
+}
+
+function closeGlossaryTooltip() {
+  const box = document.getElementById('glossary-micro-tooltip');
+  if (box) box.classList.add('hidden');
+}
+
+function openGlossarySheet(initialQuery = '') {
+  closeGlossaryTooltip();
+  const modal = document.getElementById('glossary-modal');
+  const backdrop = document.getElementById('glossary-backdrop');
+  const searchEl = document.getElementById('glossary-search');
+  if (!modal || !backdrop) return;
+
+  state.glossaryCategory = 'all';
+  state.glossaryQuery = String(initialQuery || '').trim();
+  if (searchEl) searchEl.value = state.glossaryQuery;
+
+  renderGlossaryCategoryChips();
+  renderGlossaryList();
+  backdrop.classList.remove('hidden');
+  modal.classList.remove('hidden');
+  if (searchEl) searchEl.focus();
+}
+
+function closeGlossarySheet() {
+  const modal = document.getElementById('glossary-modal');
+  const backdrop = document.getElementById('glossary-backdrop');
+  if (modal) modal.classList.add('hidden');
+  if (backdrop) backdrop.classList.add('hidden');
+}
+
+function renderGlossaryCategoryChips() {
+  const wrap = document.getElementById('glossary-cat-chips');
+  const glossary = getCachedGlossary();
+  if (!wrap || !glossary) return;
+  wrap.textContent = '';
+
+  const cats = [{ id: 'all', label: 'All' }, ...(glossary.categories || [])];
+  for (const cat of cats) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `glossary-cat-btn${state.glossaryCategory === cat.id ? ' active' : ''}`;
+    btn.textContent = cat.label;
+    btn.setAttribute('aria-pressed', String(state.glossaryCategory === cat.id));
+    btn.addEventListener('click', () => {
+      state.glossaryCategory = cat.id;
+      renderGlossaryCategoryChips();
+      renderGlossaryList();
+    });
+    wrap.appendChild(btn);
+  }
+}
+
+function renderGlossaryList() {
+  const listEl = document.getElementById('glossary-list');
+  const countEl = document.getElementById('glossary-count');
+  const glossary = getCachedGlossary();
+  if (!listEl || !glossary) return;
+
+  const catLabels = new Map((glossary.categories || []).map((c) => [c.id, c.label]));
+  const q = state.glossaryQuery.trim().toLowerCase();
+  const filtered = (glossary.entries || []).filter((e) => {
+    if (state.glossaryCategory !== 'all' && e.category !== state.glossaryCategory) return false;
+    if (!q) return true;
+    const blob = `${e.term} ${e.short_def} ${e.plain_example} ${(e.related_terms || []).join(' ')}`.toLowerCase();
+    return blob.includes(q);
+  });
+
+  if (countEl) countEl.textContent = `${filtered.length} terms`;
+  listEl.textContent = '';
+
+  if (!filtered.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted-copy';
+    empty.textContent = 'No matching glossary terms. Try clearing search or switching categories.';
+    listEl.appendChild(empty);
+    return;
+  }
+
+  for (const entry of filtered) {
+    const art = document.createElement('article');
+    art.className = 'glossary-entry';
+
+    const head = document.createElement('div');
+    head.className = 'glossary-entry-head';
+    const termStrong = document.createElement('strong');
+    termStrong.className = 'glossary-entry-term';
+    termStrong.textContent = entry.term || '';
+    const catSpan = document.createElement('span');
+    catSpan.className = 'glossary-entry-cat';
+    catSpan.textContent = catLabels.get(entry.category) || '';
+    head.append(termStrong, catSpan);
+
+    const defP = document.createElement('p');
+    defP.className = 'glossary-entry-def';
+    defP.textContent = entry.short_def || '';
+
+    const exP = document.createElement('p');
+    exP.className = 'glossary-entry-ex';
+    exP.textContent = entry.plain_example ? `Example: ${entry.plain_example}` : '';
+
+    art.append(head, defP, exP);
+
+    if (Array.isArray(entry.related_terms) && entry.related_terms.length) {
+      const relRow = document.createElement('div');
+      relRow.className = 'glossary-related-row';
+      for (const relName of entry.related_terms) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'glossary-rel-pill';
+        pill.textContent = relName;
+        pill.addEventListener('click', () => {
+          const matched = findGlossaryEntry(relName);
+          state.glossaryCategory = 'all';
+          state.glossaryQuery = matched ? matched.term : relName;
+          const searchEl = document.getElementById('glossary-search');
+          if (searchEl) searchEl.value = state.glossaryQuery;
+          renderGlossaryCategoryChips();
+          renderGlossaryList();
+          listEl.scrollTop = 0;
+        });
+        relRow.appendChild(pill);
+      }
+      art.appendChild(relRow);
+    }
+
+    listEl.appendChild(art);
+  }
+}
+
+function initGlossarySheet() {
+  const openBtn = document.getElementById('open-glossary-btn');
+  const closeBtn = document.getElementById('close-glossary-modal-btn');
+  const backdrop = document.getElementById('glossary-backdrop');
+  const searchEl = document.getElementById('glossary-search');
+  const closeTipBtn = document.getElementById('close-glossary-tip-btn');
+  const fullTipBtn = document.getElementById('glossary-tip-full-btn');
+
+  if (openBtn) openBtn.addEventListener('click', () => openGlossarySheet(''));
+  if (closeBtn) closeBtn.addEventListener('click', closeGlossarySheet);
+  if (backdrop) backdrop.addEventListener('click', closeGlossarySheet);
+  if (closeTipBtn) closeTipBtn.addEventListener('click', closeGlossaryTooltip);
+  if (fullTipBtn) {
+    fullTipBtn.addEventListener('click', () => openGlossarySheet(state.activeTooltipTerm));
+  }
+  if (searchEl) {
+    searchEl.addEventListener('input', (e) => {
+      state.glossaryQuery = String(e.target.value || '');
+      renderGlossaryList();
+    });
+  }
+}
+
+function buildWhatsHereDOM(guidance) {
+  const frag = document.createDocumentFragment();
+  if (!guidance || !guidance.cell) return frag;
+
+  // Header: "What's Here" + subtle New dot + compact Glossary action
+  const head = document.createElement('div');
+  head.className = 'wh-head';
+
+  const titleBtn = document.createElement('button');
+  titleBtn.type = 'button';
+  titleBtn.className = 'wh-title-btn';
+  const titleSpan = document.createElement('span');
+  titleSpan.textContent = "What's Here";
+  titleBtn.appendChild(titleSpan);
+
+  if (!hasSeenWhatsHere()) {
+    const dot = document.createElement('span');
+    dot.className = 'new-dot whats-here-new-dot';
+    dot.setAttribute('aria-label', 'New habitat and bait guide');
+    titleBtn.appendChild(dot);
+  }
+  titleBtn.addEventListener('click', () => {
+    markWhatsHereSeen();
+    state.habitatRigExpanded = !state.habitatRigExpanded;
+    renderWhatsHere();
+  });
+
+  const glossBtn = document.createElement('button');
+  glossBtn.type = 'button';
+  glossBtn.className = 'wh-glossary-btn';
+  glossBtn.textContent = 'Glossary';
+  glossBtn.addEventListener('click', () => {
+    markWhatsHereSeen();
+    openGlossarySheet('');
+  });
+
+  head.append(titleBtn, glossBtn);
+  frag.appendChild(head);
+
+  // Habitat badge + Estimated habitat pill
+  const badges = document.createElement('div');
+  badges.className = 'wh-badges-row';
+  const habPill = document.createElement('span');
+  habPill.className = 'pill pill-teal';
+  habPill.textContent = guidance.habitatLabel;
+  badges.appendChild(habPill);
+
+  if (guidance.estimated) {
+    const estPill = document.createElement('span');
+    estPill.className = 'wh-est-pill';
+    estPill.textContent = 'Estimated habitat';
+    badges.appendChild(estPill);
+  }
+  frag.appendChild(badges);
+
+  // Tappable Season + Tide Stage (In | Slack | Out) pills
+  const controls = document.createElement('div');
+  controls.className = 'wh-controls-row';
+
+  const seasonBtn = document.createElement('button');
+  seasonBtn.type = 'button';
+  seasonBtn.className = 'wh-season-btn';
+  seasonBtn.textContent = `${SEASON_LABELS[guidance.season] || guidance.season} ▾`;
+  seasonBtn.setAttribute('aria-label', 'Switch season for habitat matrix');
+  seasonBtn.addEventListener('click', () => {
+    markWhatsHereSeen();
+    const curIdx = SEASON_CYCLE.indexOf(guidance.season);
+    state.habitatSeasonOverride = SEASON_CYCLE[(curIdx + 1) % SEASON_CYCLE.length];
+    renderWhatsHere();
+  });
+
+  const tideGroup = document.createElement('div');
+  tideGroup.className = 'wh-tide-group';
+  tideGroup.setAttribute('role', 'group');
+  tideGroup.setAttribute('aria-label', 'Select tide stage');
+  for (const stageKey of ['incoming', 'slack', 'outgoing']) {
+    const tBtn = document.createElement('button');
+    tBtn.type = 'button';
+    tBtn.className = `wh-tide-btn${guidance.tideStage === stageKey ? ' active' : ''}`;
+    tBtn.textContent = TIDE_LABELS[stageKey];
+    tBtn.setAttribute('aria-pressed', String(guidance.tideStage === stageKey));
+    tBtn.addEventListener('click', () => {
+      markWhatsHereSeen();
+      state.habitatTideOverride = stageKey;
+      renderWhatsHere();
+    });
+    tideGroup.appendChild(tBtn);
+  }
+
+  controls.append(seasonBtn, tideGroup);
+  frag.appendChild(controls);
+
+  // Top 3 target species (name + concise slot/bag + closure/rule pills)
+  const spList = document.createElement('div');
+  spList.className = 'wh-species-list';
+  for (const sp of guidance.topSpecies) {
+    const row = document.createElement('div');
+    row.className = 'wh-species-row';
+
+    const nameEl = document.createElement('span');
+    nameEl.className = 'wh-species-name';
+    nameEl.textContent = sp.commonName;
+
+    const metaEl = document.createElement('span');
+    metaEl.className = 'wh-species-meta';
+    const slotTxt = document.createElement('span');
+    slotTxt.textContent = `${sp.sizeLimit} · ${sp.bagCompact}`;
+    metaEl.appendChild(slotTxt);
+
+    if (sp.closure?.badge) {
+      const cBadge = document.createElement('span');
+      const cls = sp.closure.closedNow
+        ? 'wh-closure-closed'
+        : (sp.closure.severity === 'warn' ? 'wh-closure-warn' : 'wh-closure-rule');
+      cBadge.className = `wh-closure-badge ${cls}`;
+      cBadge.textContent = sp.closure.badge;
+      metaEl.appendChild(cBadge);
+    }
+
+    row.append(nameEl, metaEl);
+    spList.appendChild(row);
+  }
+  frag.appendChild(spList);
+
+  // 1-line Holding Zone + Natural & Artificial Bait (with dotted-underline glossary links)
+  const makeHighlightedLine = (label, text) => {
+    const p = document.createElement('p');
+    p.className = 'wh-line';
+    const strong = document.createElement('strong');
+    strong.textContent = `${label}: `;
+    p.appendChild(strong);
+    p.appendChild(buildGlossaryHighlightFragment(text, (entry) => openGlossaryTooltip(entry)));
+    return p;
+  };
+
+  frag.appendChild(makeHighlightedLine('Holding Zone', guidance.cell.holding_zone || ''));
+  frag.appendChild(makeHighlightedLine('Natural', (guidance.cell.natural_baits || []).join(', ')));
+  frag.appendChild(makeHighlightedLine('Artificial', (guidance.cell.artificial_lures || []).join(', ')));
+
+  // Expandable "Rig & FWC Rules ▾" chip (>= 44px)
+  const expandBtn = document.createElement('button');
+  expandBtn.type = 'button';
+  expandBtn.className = 'wh-expand-btn';
+  expandBtn.setAttribute('aria-expanded', String(state.habitatRigExpanded));
+  expandBtn.textContent = state.habitatRigExpanded ? 'Rig & FWC Rules ▴' : 'Rig & FWC Rules ▾';
+  expandBtn.addEventListener('click', () => {
+    markWhatsHereSeen();
+    state.habitatRigExpanded = !state.habitatRigExpanded;
+    renderWhatsHere();
+  });
+  frag.appendChild(expandBtn);
+
+  if (state.habitatRigExpanded) {
+    const panel = document.createElement('div');
+    panel.className = 'wh-expanded-panel';
+
+    panel.appendChild(makeHighlightedLine('Rig Setup', guidance.cell.rig_setup || ''));
+    panel.appendChild(makeHighlightedLine('Presentation', guidance.cell.presentation_tip || ''));
+
+    for (const sp of guidance.topSpecies) {
+      const rItem = document.createElement('div');
+      rItem.className = 'wh-rule-item';
+
+      const headLine = document.createElement('div');
+      const spTitle = document.createElement('strong');
+      spTitle.textContent = sp.commonName;
+      headLine.appendChild(spTitle);
+      if (sp.scientificName) {
+        const sci = document.createElement('span');
+        sci.className = 'wh-sci-name';
+        sci.textContent = ` (${sp.scientificName})`;
+        headLine.appendChild(sci);
+      }
+      rItem.appendChild(headLine);
+
+      const summary = document.createElement('div');
+      const bits = [
+        `${sp.sizeLimit}${sp.measureType && sp.measureType !== 'N/A' ? ` (${sp.measureType})` : ''}`,
+        `Bag: ${sp.dailyBag}`,
+        sp.vesselLimit ? `Vessel: ${sp.vesselLimit}` : '',
+        sp.overSlotAllowed === false ? 'NO over-slot' : '',
+        sp.overSlotNote || '',
+        sp.aggregateNote || '',
+      ].filter(Boolean);
+      summary.appendChild(buildGlossaryHighlightFragment(bits.join(' · '), (entry) => openGlossaryTooltip(entry)));
+      rItem.appendChild(summary);
+
+      if (sp.closedSeason) {
+        const seasonLine = document.createElement('div');
+        seasonLine.textContent = `Season: ${sp.closedSeason}`;
+        rItem.appendChild(seasonLine);
+      }
+      if (sp.gearNotes) {
+        const gearLine = document.createElement('div');
+        gearLine.appendChild(buildGlossaryHighlightFragment(`Gear: ${sp.gearNotes}`, (entry) => openGlossaryTooltip(entry)));
+        rItem.appendChild(gearLine);
+      }
+
+      const link = document.createElement('a');
+      link.href = safeUrl(sp.fwcUrl || FWC_OFFICIAL_URL);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Official FWC Rule ↗';
+      rItem.appendChild(link);
+
+      panel.appendChild(rItem);
+    }
+
+    if (guidance.cell.confidence_note) {
+      const conf = document.createElement('p');
+      conf.className = 'muted-copy';
+      conf.textContent = `Confidence: ${guidance.cell.confidence_note} (${guidance.matchReason})`;
+      panel.appendChild(conf);
+    }
+
+    frag.appendChild(panel);
+  }
+
+  // Mandatory 1-line FWC disclaimer (always visible)
+  const disc = document.createElement('p');
+  disc.className = 'wh-disclaimer';
+  disc.appendChild(document.createTextNode('Verify live FWC emergency orders at '));
+  const fwcA = document.createElement('a');
+  fwcA.href = safeUrl('https://myfwc.com/');
+  fwcA.target = '_blank';
+  fwcA.rel = 'noopener noreferrer';
+  fwcA.textContent = 'MyFWC.com';
+  disc.appendChild(fwcA);
+  disc.appendChild(document.createTextNode(' before harvest.'));
+  frag.appendChild(disc);
+
+  return frag;
+}
+
+function renderWhatsHere(spotContext = state.activeSpotContext) {
+  if (spotContext) state.activeSpotContext = spotContext;
+  const ctx = state.activeSpotContext;
+  const containers = [
+    document.getElementById('sheet-whats-here'),
+    document.getElementById('desktop-whats-here'),
+  ].filter(Boolean);
+  if (!containers.length) return;
+
+  if (!ctx) {
+    containers.forEach((c) => { c.textContent = ''; });
+    return;
+  }
+
+  const guidance = getSpotHabitatGuidance({
+    lat: ctx.lat,
+    lon: ctx.lon,
+    meta: ctx.meta,
+    gisOverlays: { reefs: state.cachedReefs },
+    seasonOverride: state.habitatSeasonOverride,
+    tideOverride: state.habitatTideOverride,
+    tidePayload: state.tidesData,
+    backflowPayload: state.backflowData,
+  });
+
+  if (!guidance) {
+    containers.forEach((c) => { c.textContent = ''; });
+    return;
+  }
+
+  for (const container of containers) {
+    container.textContent = '';
+    container.appendChild(buildWhatsHereDOM(guidance));
+  }
+}
+
 // ---------------- Clean-Water Fallback Helper (Red Tide / FDEP Algal Blooms) ----------------
 function haversineMiles(lat1, lon1, lat2, lon2) {
   const R = 3958.7613;
@@ -585,6 +1089,10 @@ function renderHotspotDetailHTML(h) {
 }
 
 function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUrl, extraLabel, checkWaterHazard = false }) {
+  dismissHabitatCoachmark();
+  state.habitatRigExpanded = false;
+  renderWhatsHere({ lat, lon, meta: { name: title, kicker, notes: note } });
+
   const sheetKicker = document.getElementById('sheet-kicker');
   const sheetTitle = document.getElementById('sheet-title');
   const sheetContent = document.getElementById('sheet-card-content');
@@ -621,11 +1129,14 @@ function renderCustomFeatureCard({ kicker, title, facts, note, lat, lon, extraUr
   }
 }
 
-function selectHotspot(idx, { panMap = true, openHalf = false } = {}) {
+function selectHotspot(idx, { panMap = true, openHalf = false, userTapped = false } = {}) {
   const hotspots = state.data?.hotspots || [];
   const h = hotspots[idx];
   if (!h) return;
+  if (userTapped) dismissHabitatCoachmark();
   state.selectedHotspotIdx = idx;
+  state.habitatRigExpanded = false;
+  renderWhatsHere({ lat: h.lat, lon: h.lon, meta: h });
 
   const sheetKicker = document.getElementById('sheet-kicker');
   const sheetTitle = document.getElementById('sheet-title');
@@ -676,7 +1187,7 @@ function renderHotspotLists(query = '') {
     container.innerHTML = markup;
     container.querySelectorAll('.mini-spot-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectHotspot(Number(btn.dataset.idx), { panMap: true, openHalf: true });
+        selectHotspot(Number(btn.dataset.idx), { panMap: true, openHalf: true, userTapped: true });
       });
     });
   });
@@ -782,9 +1293,11 @@ async function loadReefsLayer() {
     const res = await fetch('/api/layers/reefs');
     if (!res.ok) throw new Error('Offline');
     const data = await res.json();
+    const reefs = data.reefs || [];
+    state.cachedReefs = reefs;
     const lg = state.layers.reefs;
     lg.clearLayers();
-    (data.reefs || []).forEach((r) => {
+    reefs.forEach((r) => {
       L.circleMarker([r.lat, r.lon], {
         radius: 6.5,
         color: '#FFFFFF',
@@ -1124,7 +1637,7 @@ function initMap(data) {
       fillColor: '#00D4B4',
       fillOpacity: 0.95,
     })
-      .on('click', () => selectHotspot(idx, { panMap: false, openHalf: true }))
+      .on('click', () => selectHotspot(idx, { panMap: false, openHalf: true, userTapped: true }))
       .addTo(state.layers.hotspots);
   });
   state.layerCounts.hotspots = String((data.hotspots || []).length);
@@ -1405,7 +1918,7 @@ function renderMayportChop() {
     ? 'chop-pill chop-pill-warn'
     : (chop.status === 'calm' ? 'chop-pill chop-pill-calm' : 'chop-pill chop-pill-muted');
   pill.textContent = chop.pillText;
-  detail.textContent = chop.detail;
+  renderGlossaryHighlightedText(detail, chop.detail);
 }
 
 function computeLaunchIndex(marine, backflow = state.backflowData, hullKey = state.hull) {
@@ -1561,7 +2074,7 @@ function renderLaunchIndex() {
     tidesPill.className = `launch-badge ${tierClass}`;
     tidesPill.textContent = idx.badgeText;
   }
-  if (tidesReason) tidesReason.textContent = idx.reason;
+  if (tidesReason) renderGlossaryHighlightedText(tidesReason, idx.reason);
 }
 
 function parseNOAATime(tStr) {
@@ -1688,9 +2201,12 @@ function renderBestBiteWindow() {
     notes.push('Launch Index GO: Mayport Jetties, nearshore reefs & surf are in play');
   }
 
-  tacticEl.textContent = notes.length
-    ? notes.join(' • ')
-    : 'Pro Tip: Fish the first 2 hrs of outgoing at Sisters Creek, then chase the same falling tide upriver (+2 hr lag) at Trout or Ortega.';
+  renderGlossaryHighlightedText(
+    tacticEl,
+    notes.length
+      ? notes.join(' • ')
+      : 'Pro Tip: Fish the first 2 hrs of outgoing at Sisters Creek, then chase the same falling tide upriver (+2 hr lag) at Trout or Ortega.'
+  );
 }
 
 async function loadMarineConditions() {
@@ -1791,6 +2307,7 @@ async function loadBackflow() {
     renderMayportChop();
     renderLaunchIndex();
     renderBestBiteWindow();
+    renderWhatsHere();
   } catch {
     const badgeEl = document.getElementById('backflow-badge');
     if (badgeEl) badgeEl.textContent = 'OFFLINE';
@@ -1841,6 +2358,7 @@ async function loadTides(stationId = '8720218') {
     renderMayportChop();
     renderLaunchIndex();
     renderBestBiteWindow();
+    renderWhatsHere();
   } catch {
     if (listEl) listEl.innerHTML = '<div class="muted-copy">Offline — tide predictions will refresh when back in signal.</div>';
     renderMayportChop();
@@ -2156,6 +2674,11 @@ async function bootstrap() {
   initTabs();
   initHullToggle();
   initBottomSheet();
+  initHabitatCoachmark();
+  initGlossarySheet();
+
+  // Preload NEFL Habitat-to-Bait Matrix & Offline Glossary in parallel with bootstrap
+  const habitatReady = loadHabitatAndGlossary().catch(() => null);
 
   // Fetch bootstrap + dedicated offline-cached guides
   let boot = null;
@@ -2209,6 +2732,14 @@ async function bootstrap() {
   } else {
     renderMapOfflineFallback();
   }
+
+  // Render initial What's Here & glossary highlights once offline datasets finish loading
+  habitatReady.then(() => {
+    renderWhatsHere();
+    renderMayportChop();
+    renderLaunchIndex();
+    renderBestBiteWindow();
+  });
 
   // Load live telemetry non-blocking
   loadMarineConditions();

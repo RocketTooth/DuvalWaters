@@ -1,0 +1,1969 @@
+{
+  "schema_version": "1.0.0",
+  "generated_date": "2026-12-22",
+  "scope": "DuvalWaters B2B/Civic-Tech — Northeast Florida (Duval County / St. Johns River / ICW / Atlantic Surf)",
+  "regulatory_disclaimer": "Recreational saltwater rules, slot limits, bag caps, and emergency closures can change mid-season via FWC Executive Order. Anglers MUST verify live FWC rules and any active emergency orders at https://myfwc.com/ before harvesting any fish.",
+  "axes": {
+    "habitats": [
+      "dock_piling",
+      "bridge_jetty",
+      "oyster_edge",
+      "grass_flat",
+      "creek_mouth",
+      "channel_dropoff",
+      "surf_trough"
+    ],
+    "seasons": [
+      "winter",
+      "spring",
+      "summer",
+      "fall"
+    ],
+    "tide_stages": [
+      "incoming",
+      "slack",
+      "outgoing"
+    ]
+  },
+  "matrix_cell_count": 84,
+  "habitats": {
+    "dock_piling": {
+      "label": "Dock & Piling",
+      "description": "Barnacle-encrusted timber/concrete pilings, seawalls, and shaded boat slips along the St. Johns River and ICW.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "sheepshead",
+              "black_drum",
+              "red_drum"
+            ],
+            "holding_zone": "Tight against barnacle-crusted pilings and downtide piling shadows 3–8 ft deep",
+            "natural_baits": [
+              "fiddler crab",
+              "live or fresh shrimp",
+              "scraped oyster/barnacle chunk"
+            ],
+            "artificial_lures": [
+              "1/4 oz jighead + small creature plastic",
+              "compact bottom jig"
+            ],
+            "rig_setup": "#1–#2 short-shank J or 1/0 circle hook · 20 lb fluorocarbon leader · 1/4–1/2 oz split shot or knocker weight",
+            "presentation_tip": "Drop straight down the piling face and feel for the light 'tick-tick' tap before lifting firmly.",
+            "confidence_note": "High in Duval ICW & Mayport docks during Dec–Mar sheepshead push."
+          },
+          "slack": {
+            "target_species": [
+              "sheepshead",
+              "red_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Shaded underside of floating docks and slightly deeper scour holes around corner pilings",
+            "natural_baits": [
+              "fiddler crab",
+              "half blue crab",
+              "live shrimp"
+            ],
+            "artificial_lures": [
+              "slow-sinking twitchbait",
+              "3\" paddle tail on 1/8 oz jighead"
+            ],
+            "rig_setup": "1/0 circle hook · 20 lb fluorocarbon leader · minimal split shot (1/8–1/4 oz)",
+            "presentation_tip": "Keep baits stationary and dead-stick near piling bases; downsize weight when current stalls.",
+            "confidence_note": "Moderate; winter fish bite lightly during brief slack windows."
+          },
+          "outgoing": {
+            "target_species": [
+              "sheepshead",
+              "spotted_seatrout",
+              "black_drum"
+            ],
+            "holding_zone": "Downtide eddy pockets right behind piling rows and deep seawall drop-offs",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab",
+              "sand flea"
+            ],
+            "artificial_lures": [
+              "3\" shrimp imitation on 1/4 oz jighead",
+              "hair jig"
+            ],
+            "rig_setup": "#1 hook or 1/0 circle hook · 20 lb fluorocarbon leader · 1/4–1/2 oz egg sinker",
+            "presentation_tip": "Pitch slightly uptide of the piling and let the ebb tuck the bait naturally into the rear eddy.",
+            "confidence_note": "High; cooling water draining from creeks concentrates bait against hard structure."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "sheepshead",
+              "red_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Warming mid-depth pilings and sun-lit concrete seawalls",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail on 1/4 oz jighead",
+              "1/4 oz gold spoon"
+            ],
+            "rig_setup": "1/0–2/0 circle hook · 20 lb fluorocarbon leader · 1/4 oz knocker rig",
+            "presentation_tip": "Sweep baits slowly past consecutive pilings to intercept cruising spring redfish and trout.",
+            "confidence_note": "High as water warms through the mid-60s°F."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "gray_snapper",
+              "sheepshead"
+            ],
+            "holding_zone": "Under dark dock overhangs and dock lights during early morning",
+            "natural_baits": [
+              "live shrimp",
+              "small cut mullet",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "DOA shrimp-style lure",
+              "small suspending minnow"
+            ],
+            "rig_setup": "1/0 circle hook · 15–20 lb fluorocarbon leader · free-lined or tiny split shot",
+            "presentation_tip": "Skip unweighted shrimp under shaded docks and let it flutter down untouched.",
+            "confidence_note": "Moderate; stealth matters most in clear slack water."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Current seams running off the end pilings and sandy transitions below docks",
+            "natural_baits": [
+              "mud minnow",
+              "live shrimp",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "3.5\" paddle tail on 1/4 oz jighead",
+              "popping cork + shrimp soft plastic"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · Carolina rig (1/2 oz egg) or jighead",
+            "presentation_tip": "Work the mud-to-shell edge at the base of the dock with short lifts and pauses.",
+            "confidence_note": "High for mixed-bag spring dock bites."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "gray_snapper",
+              "common_snook",
+              "red_drum"
+            ],
+            "holding_zone": "Deep shaded dock interiors and heavy front-row pilings with oxygen-rich inflow",
+            "natural_baits": [
+              "live shrimp",
+              "live pilchard/mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "4\" paddle tail on 1/4 oz jighead",
+              "weedless shrimp imitation"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 25–30 lb fluorocarbon leader · free-line or 1/4 oz knocker",
+            "presentation_tip": "Downsize to 15 lb fluoro if targeting picky gray snapper; bump to 30 lb when snook are present.",
+            "confidence_note": "High; cooler incoming ocean water triggers summer dock feeding."
+          },
+          "slack": {
+            "target_species": [
+              "gray_snapper",
+              "sheepshead",
+              "common_snook"
+            ],
+            "holding_zone": "Coolest shaded pockets under boats and deep seawall corners",
+            "natural_baits": [
+              "small live shrimp",
+              "cut pinfish strip",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "small fluke-style jerk shad",
+              "1/8 oz jighead + curl tail"
+            ],
+            "rig_setup": "1/0 circle hook · 20 lb fluorocarbon leader · free-lined",
+            "presentation_tip": "Target pre-dawn or dusk slack when boat traffic is calm and fish edge out of shadow.",
+            "confidence_note": "Moderate; midday heat pushes fish tight under cover."
+          },
+          "outgoing": {
+            "target_species": [
+              "common_snook",
+              "gray_snapper",
+              "red_drum"
+            ],
+            "holding_zone": "Shadow lines along seawalls and ambush lanes on the downtide dock corners",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "live pinfish"
+            ],
+            "artificial_lures": [
+              "suspending twitchbait",
+              "topwater plug (low light)"
+            ],
+            "rig_setup": "3/0 circle hook · 30 lb fluorocarbon leader · 1/4–1/2 oz Carolina rig",
+            "presentation_tip": "Drift live bait right along the piling line and stop the reel to trigger an ambush strike.",
+            "confidence_note": "High; note snook harvest is closed Jun 1–Aug 31 (catch-and-release only)."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Pilings bordering marsh banks where migrating mullet funnel past",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "4\" paddle tail on 1/4 oz jighead",
+              "topwater spook (dawn)"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 20–25 lb fluorocarbon leader · 1/2 oz Carolina rig",
+            "presentation_tip": "Match bait size to the finger mullet run; retrieve just above bottom along piling shadow lines.",
+            "confidence_note": "Very high across Duval docks during Sept–Nov mullet run."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "gray_snapper",
+              "red_drum"
+            ],
+            "holding_zone": "Sandy pockets immediately adjacent to submerged pilings",
+            "natural_baits": [
+              "mud minnow",
+              "live shrimp",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail hopped slowly",
+              "scented gulp-style shrimp"
+            ],
+            "rig_setup": "2/0 circle or kahle hook · 20 lb fluorocarbon leader · 3/8 oz Carolina rig",
+            "presentation_tip": "Drag slowly across the sand; give flounder a steady 2–3 second count before tightening line.",
+            "confidence_note": "High; check Oct 15–Nov 30 statewide flounder closure before keeping."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "sheepshead"
+            ],
+            "holding_zone": "Downtide edges of dock rows where baitfish tumble off seawalls",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail on 1/4 oz jighead"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/4 oz jig",
+            "presentation_tip": "Let the rig sweep past 3–4 pilings at current speed, twitching once every 5 seconds.",
+            "confidence_note": "High; cooling fall ebbs stack trout and reds together."
+          }
+        }
+      }
+    },
+    "bridge_jetty": {
+      "label": "Bridge & Jetty",
+      "description": "High-current riprap, concrete bridge fenders, and granite boulders at Mayport Jetties, Dames Point, and ICW bridges.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "sheepshead",
+              "black_drum",
+              "red_drum"
+            ],
+            "holding_zone": "Tight to granite boulder crevices and bridge fender seams 8–22 ft deep",
+            "natural_baits": [
+              "fiddler crab",
+              "blue crab half",
+              "fresh shrimp"
+            ],
+            "artificial_lures": [
+              "1/2 oz sheepshead jig",
+              "dark soft plastic crab"
+            ],
+            "rig_setup": "#1–1/0 short-shank hook · 25–30 lb fluorocarbon leader · 1/2–1 oz knocker or fish-finder rig",
+            "presentation_tip": "Stay vertical over the rocks using just enough lead to hold bottom without wedging in crevices.",
+            "confidence_note": "Very high at Mayport jetties and ICW bridges in Jan–Mar."
+          },
+          "slack": {
+            "target_species": [
+              "sheepshead",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Base of jetty rocks and sandy scour aprons around bridge pilings",
+            "natural_baits": [
+              "fiddler crab",
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "1/2 oz bucktail jig + shrimp trailer",
+              "4\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 25 lb fluorocarbon leader · 3/8–3/4 oz egg sinker",
+            "presentation_tip": "Slack tide is the safest window to fish deep heavy current areas like Dames Point and Mayport tips.",
+            "confidence_note": "High; brief slack makes holding bottom effortless."
+          },
+          "outgoing": {
+            "target_species": [
+              "sheepshead",
+              "black_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Downtide eddy pockets behind bridge abutments and jetty rock points",
+            "natural_baits": [
+              "live shrimp",
+              "blue crab chunk",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "3/8–1/2 oz jighead + 4\" paddle tail",
+              "bucktail jig"
+            ],
+            "rig_setup": "2/0–4/0 circle hook · 30 lb fluorocarbon leader · 1–2 oz fish-finder rig",
+            "presentation_tip": "Cast into the calm slack pocket directly behind a fender rather than the screaming main current.",
+            "confidence_note": "High; big black drum stage along deep edges Jan–Apr."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "sheepshead",
+              "red_drum",
+              "gray_snapper"
+            ],
+            "holding_zone": "Current breaks along rock ledges and bridge shadow edges",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab",
+              "small live mullet"
+            ],
+            "artificial_lures": [
+              "1/2 oz jighead + swimbait",
+              "silver/white bucktail"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 30 lb fluorocarbon leader · 3/4–1.5 oz fish-finder rig",
+            "presentation_tip": "Keep the bait tumbling along the rock contour; bring spare terminal tackle for snags.",
+            "confidence_note": "High as spring baitfish push in from the Atlantic."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "flounder",
+              "gray_snapper"
+            ],
+            "holding_zone": "Sand-to-rock apron right where riprap meets channel floor",
+            "natural_baits": [
+              "mud minnow",
+              "live shrimp",
+              "cut menhaden/mullet"
+            ],
+            "artificial_lures": [
+              "4\" jerk shad on 3/8 oz jighead",
+              "slow-rolled paddle tail"
+            ],
+            "rig_setup": "3/0 circle hook · 30 lb fluorocarbon leader · 1/2–1 oz Carolina rig",
+            "presentation_tip": "Fan-cast across the flat sand edge just off the boulders to reduce snags and find flounder.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "black_drum"
+            ],
+            "holding_zone": "Sweeping current seams flaring out behind bridge pilings",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "blue crab"
+            ],
+            "artificial_lures": [
+              "popping cork + shrimp (shallow rocks)",
+              "1/2 oz jighead + paddle tail"
+            ],
+            "rig_setup": "3/0 circle hook · 30 lb fluorocarbon leader · 1 oz fish-finder rig",
+            "presentation_tip": "Adjust lead weight every 20 minutes as ebb velocity peaks so bait stays near bottom.",
+            "confidence_note": "High along ICW and St. Johns bridges."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "gray_snapper",
+              "red_drum",
+              "common_snook"
+            ],
+            "holding_zone": "Clean Atlantic inflow wrapping around the outer jetty rocks and bridge fenders",
+            "natural_baits": [
+              "live shrimp",
+              "live pinfish/pilchard",
+              "small cut bait"
+            ],
+            "artificial_lures": [
+              "4–5\" swimbait on 1/2–3/4 oz jighead",
+              "flaring bucktail"
+            ],
+            "rig_setup": "3/0–4/0 circle hook · 30–40 lb fluorocarbon leader · free-line or 1–2 oz fish-finder",
+            "presentation_tip": "Match heavy 40 lb fluoro leader when fishing tight to barnacle-covered jetty rocks.",
+            "confidence_note": "Very high at Mayport jetties for summer mangrove snapper and bull reds."
+          },
+          "slack": {
+            "target_species": [
+              "gray_snapper",
+              "common_snook",
+              "flounder"
+            ],
+            "holding_zone": "Shaded interior rock pockets and bridge light edges at night",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "soft plastic shrimp",
+              "weighted jerk shad"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 30 lb fluorocarbon leader · 1/4–1/2 oz split shot",
+            "presentation_tip": "Nighttime bridge lights during summer slack produce standout snapper and snook bites.",
+            "confidence_note": "High; verify snook closed season Jun 1–Aug 31 before harvest."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "common_snook",
+              "gray_snapper"
+            ],
+            "holding_zone": "Heavy ambush eddies off downtide bridge pilings and jetty tips",
+            "natural_baits": [
+              "live mullet",
+              "blue crab",
+              "live pinfish"
+            ],
+            "artificial_lures": [
+              "large diving crankbait",
+              "1 oz bucktail + plastic trailer"
+            ],
+            "rig_setup": "4/0–6/0 circle hook · 40–50 lb fluorocarbon leader · 2–4 oz fish-finder rig",
+            "presentation_tip": "Use heavy tackle and circle hooks for bull redfish so fish are landed quickly and released healthy.",
+            "confidence_note": "Very high; boaters watch wind-against-tide chop at Mayport."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "flounder",
+              "gray_snapper"
+            ],
+            "holding_zone": "Current rips pushing mullet schools right over submerged jetty rocks",
+            "natural_baits": [
+              "finger mullet",
+              "blue crab quarter",
+              "live shrimp"
+            ],
+            "artificial_lures": [
+              "4\" paddle tail on 1/2 oz jighead",
+              "topwater plug (dawn)"
+            ],
+            "rig_setup": "4/0–6/0 circle hook · 40 lb fluorocarbon leader · 2–3 oz fish-finder rig",
+            "presentation_tip": "Bull redfish spawn runs peak in Oct–Nov; revive large over-slot fish boatside before release.",
+            "confidence_note": "Peak seasonal window at St. Johns River Jetties."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "red_drum",
+              "sheepshead"
+            ],
+            "holding_zone": "Sand drop right along the toe of jetty rocks and bridge aprons",
+            "natural_baits": [
+              "mud minnow",
+              "live mullet",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "3/8 oz jighead + curly-tail grub",
+              "gulp-style swimming mullet"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 25 lb fluorocarbon leader · 1/2–1 oz Carolina rig",
+            "presentation_tip": "Slow-hop along the base of the rocks; watch for the heavy dead-weight thump of a saddle flounder.",
+            "confidence_note": "High; remember flounder closes Oct 15–Nov 30 statewide."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "sheepshead"
+            ],
+            "holding_zone": "Deep water eddies and bridge shadow seams pulling flushed marsh bait",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "1/2 oz bucktail",
+              "4\" paddle tail swam cross-current"
+            ],
+            "rig_setup": "3/0–4/0 circle hook · 30 lb fluorocarbon leader · 1–2 oz Carolina rig",
+            "presentation_tip": "Cast across the seam and swing the bait naturally into the slow eddy pocket.",
+            "confidence_note": "Very high across Duval inlet and ICW bridges."
+          }
+        }
+      }
+    },
+    "oyster_edge": {
+      "label": "Oyster Edge",
+      "description": "Living intertidal oyster bars and shell banks lining Sisters Creek, Clapboard Creek, and Nassau/ICW marshes.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "sheepshead",
+              "black_drum"
+            ],
+            "holding_zone": "Just-submerged shell shoulders as rising water creeps over sun-warmed oysters",
+            "natural_baits": [
+              "live or fresh shrimp",
+              "fiddler crab",
+              "cut mud minnow"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail on 1/8–1/4 oz jighead",
+              "slow-sinking jerkbait"
+            ],
+            "rig_setup": "1/0–2/0 circle hook · 20 lb fluorocarbon leader · 1/4 oz egg sinker or popping cork",
+            "presentation_tip": "Fish the shallow sunlit shell apron once water rises 6–12 inches over the oysters.",
+            "confidence_note": "High; winter reds school tightly around warm dark shell bars."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "sheepshead",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Calm sandy troughs cut right beside oyster bar faces",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "weedless gold spoon",
+              "3\" shrimp imitation"
+            ],
+            "rig_setup": "1/0–2/0 circle hook · 20 lb fluorocarbon leader · weighted weedless or light cork",
+            "presentation_tip": "Quiet approaches pay off in clear winter water—drift or pole within casting range.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "black_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Steep shell ledges where mud drains off exposed bars into deeper channels",
+            "natural_baits": [
+              "live shrimp",
+              "cut crab",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail on 1/4 oz jighead",
+              "dark creature plastic"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/4–1/2 oz Carolina rig",
+            "presentation_tip": "Keep casts 2–4 feet off the exposed shell edge to avoid snagging oysters while intercepting draining bait.",
+            "confidence_note": "Very high on low-tide winter afternoons."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "sheepshead"
+            ],
+            "holding_zone": "Flooded oyster points pushing shrimp and fiddler crabs back into the marsh",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork set 18–24\" above hook",
+            "presentation_tip": "Pop the cork once every 6–8 seconds right along the submerged oyster ridge.",
+            "confidence_note": "High in Sisters Creek and Timucuan preserve marshes."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "flounder",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Pocket holes and sand gaps separating parallel oyster mounds",
+            "natural_baits": [
+              "mud minnow",
+              "live shrimp",
+              "small pinfish"
+            ],
+            "artificial_lures": [
+              "1/4 oz jighead + curly tail",
+              "weedless spoon"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 3/8 oz Carolina rig",
+            "presentation_tip": "Work the sand alleys between bars instead of dragging directly across shell.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Downtide washouts and tiny drainage chutes off the rear of the bar",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "3.5\" paddle tail on 1/4 oz jighead",
+              "popping cork + live/soft shrimp"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/4 oz jig",
+            "presentation_tip": "Anchor quietly uptide and swing presentations across the rear current seam.",
+            "confidence_note": "High; classic NEFL spring oyster-edge pattern."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "gray_snapper",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Edges with brisk moving water early and late in the day",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "topwater walking bait (dawn)",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20–25 lb fluorocarbon leader · popping cork or free-line",
+            "presentation_tip": "Focus on the first 2 hours after sunrise when oysters are shaded and water is cooler.",
+            "confidence_note": "High at dawn; slows rapidly after 11 AM in heat."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "gray_snapper",
+              "flounder"
+            ],
+            "holding_zone": "Deeper shaded undercuts on the channel side of mature oyster reefs",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "weighted fluke/jerk shad",
+              "1/4 oz jighead + shrimp"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/4–3/8 oz Carolina rig",
+            "presentation_tip": "Switch to natural scent when heat slows the bite during high slack.",
+            "confidence_note": "Moderate."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "gray_snapper"
+            ],
+            "holding_zone": "Deep drop shoulder adjacent to the exposed reef edge",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "small pinfish"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork (24–30\" drop)",
+            "presentation_tip": "Keep bait suspended just above razor-sharp oyster shell to cut down on abrasion break-offs.",
+            "confidence_note": "High; inspect fluorocarbon leader for nicks after every fish."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Submerged oyster edges staging mullet schools pushing up-creek",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "topwater plug",
+              "4\" paddle tail on 1/4 oz jighead"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 20–25 lb fluorocarbon leader · 1/4–1/2 oz Carolina rig",
+            "presentation_tip": "Listen for redfish popping bait along the wet oyster lip before casting directly onto the noise.",
+            "confidence_note": "Very high; peak NEFL inshore season."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "flounder",
+              "black_drum"
+            ],
+            "holding_zone": "Soft mud pockets tucked right beside shell shelves",
+            "natural_baits": [
+              "mud minnow",
+              "cut mullet",
+              "live shrimp"
+            ],
+            "artificial_lures": [
+              "gold weedless spoon",
+              "slow-hopped 3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 3/8 oz Carolina rig",
+            "presentation_tip": "Check flounder closed season (Oct 15–Nov 30) before retaining any fish.",
+            "confidence_note": "High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "black_drum"
+            ],
+            "holding_zone": "Draining troughs and shell-bank corners dumping marsh bait into creeks",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/4 oz jighead",
+            "presentation_tip": "Cast tightly to down-current shell points where predators face uptide waiting for swept bait.",
+            "confidence_note": "Very high; top-producing fall Duval setup."
+          }
+        }
+      }
+    },
+    "grass_flat": {
+      "label": "Grass Flat",
+      "description": "Flooded spartina marsh edges, shallow mudflats, and sparse submerged grass pockets across Nassau Sound and ICW flats.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "black_drum"
+            ],
+            "holding_zone": "Dark mud bottoms soaking up afternoon sun along flooded spartina edges",
+            "natural_baits": [
+              "live shrimp",
+              "cut mullet",
+              "small crab"
+            ],
+            "artificial_lures": [
+              "3\" slow-sinking twitchbait",
+              "weedless paddle tail"
+            ],
+            "rig_setup": "1/0–2/0 circle hook · 15–20 lb fluorocarbon leader · unweighted or 1/8 oz jighead",
+            "presentation_tip": "Fish late afternoon sunny incoming tides; slow retrieves dramatically improve cold-water hookups.",
+            "confidence_note": "Moderate–High on calm, sunny winter days."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "black_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Shallow depressions and warm mud potholes inside the flat",
+            "natural_baits": [
+              "fresh shrimp",
+              "cut mullet chunk"
+            ],
+            "artificial_lures": [
+              "weedless gold spoon",
+              "soft shrimp on 1/16 oz jig"
+            ],
+            "rig_setup": "1/0 circle hook · 15 lb fluorocarbon leader · light popping cork or free-line",
+            "presentation_tip": "Long casts and minimal boat noise are essential in skinny, clear winter water.",
+            "confidence_note": "Moderate; sight-fishing shines when wind is under 10 kt."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Outer drop edge where flat drains off into adjacent muddy gut",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail on 1/8 oz jighead",
+              "suspending twitchbait"
+            ],
+            "rig_setup": "2/0 circle hook · 15–20 lb fluorocarbon leader · 1/8 oz jighead",
+            "presentation_tip": "Follow fish off the flat edge as depth drops from 1 ft to 4 ft.",
+            "confidence_note": "High."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Freshly flooded grass blades and fiddler-crab flats",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "weedless gold spoon",
+              "topwater plug (dawn)",
+              "soft shrimp"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork (15–18\" drop)",
+            "presentation_tip": "Keep rod tip high and twitch steadily above submerged grass tips to avoid fouling.",
+            "confidence_note": "High; look for tailing redfish during morning flood tides."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "sheepshead"
+            ],
+            "holding_zone": "Sandy clearings and isolated clumps of oyster/grass inside the flat",
+            "natural_baits": [
+              "live shrimp",
+              "small crab"
+            ],
+            "artificial_lures": [
+              "weedless jerk shad",
+              "gold spoon"
+            ],
+            "rig_setup": "1/0–2/0 circle hook · 15–20 lb fluorocarbon leader · free-lined",
+            "presentation_tip": "Lead cruising fish by 2–3 feet and let the bait settle silently without splashing.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Shallow runouts and grass points tapering toward deeper creek water",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/8 oz jighead",
+            "presentation_tip": "Fan-cast across sandy potholes along the grass fringe as water exits.",
+            "confidence_note": "High."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "common_snook"
+            ],
+            "holding_zone": "Flooded spartina grass edge at daybreak with active shrimp pops",
+            "natural_baits": [
+              "live shrimp",
+              "live finger mullet"
+            ],
+            "artificial_lures": [
+              "topwater walking bait",
+              "weedless swimbait"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · weedless rig or topwater direct",
+            "presentation_tip": "Target the golden-hour dawn flood tide before flat temperatures spike.",
+            "confidence_note": "High early morning; tapers sharply in midday sun."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Shaded undercut grass banks and deeper potholes holding cooler water",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "soft plastic shrimp",
+              "slow-sinking twitchbait"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/8 oz jighead",
+            "presentation_tip": "Focus on deeper troughs immediately off the flat when shallow water turns bath-warm.",
+            "confidence_note": "Low–Moderate midday."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "gray_snapper"
+            ],
+            "holding_zone": "Current seams where grass flats spill into darker deeper water",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "small pinfish"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork (18–24\" leader)",
+            "presentation_tip": "Drift along the 3–5 ft outer edge throwing back up onto the lip.",
+            "confidence_note": "High."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "King-tide flooded spartina flats packed with tailing redfish hunting fiddler crabs",
+            "natural_baits": [
+              "fiddler crab",
+              "live shrimp",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "weedless gold spoon",
+              "soft crab imitation",
+              "topwater plug"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · weedless hook or popping cork",
+            "presentation_tip": "Autumn king tides open shallow NEFL grass flats for prime visual redfish action.",
+            "confidence_note": "Very high during Oct–Nov flood tides."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Sandy pockets along the submerged grass line",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "slow-rolled 3\" paddle tail",
+              "weedless jerk shad"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/8–1/4 oz jighead",
+            "presentation_tip": "Watch for nervous bait swirls betraying resting schools.",
+            "confidence_note": "High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Runouts pulling finger mullet off the flat into feeder creeks",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "3.5\" paddle tail on 1/4 oz jighead",
+              "popping cork + soft shrimp"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/4 oz jig",
+            "presentation_tip": "Intercept bait lines right where the water pinches down leaving the flat.",
+            "confidence_note": "Very high."
+          }
+        }
+      }
+    },
+    "creek_mouth": {
+      "label": "Creek Mouth",
+      "description": "Tidal funnels and feeder creek junctions along Clapboard, Sisters, Trout, and Ortega rivers.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "black_drum"
+            ],
+            "holding_zone": "Warm deeper bends just inside the creek mouth as higher-salinity flood water enters",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail on 1/4 oz jighead",
+              "suspending twitchbait"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/4–3/8 oz Carolina rig",
+            "presentation_tip": "Slow down presentations—winter creek fish often hug bottom seams.",
+            "confidence_note": "High in Duval backwater creeks."
+          },
+          "slack": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "sheepshead"
+            ],
+            "holding_zone": "Deeper scour hole in the center bend of the creek mouth",
+            "natural_baits": [
+              "live shrimp",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "1/8 oz jighead + soft shrimp",
+              "slow-sinking minnow"
+            ],
+            "rig_setup": "1/0–2/0 circle hook · 20 lb fluorocarbon leader · 1/4 oz egg sinker",
+            "presentation_tip": "Keep bait near the darkest water hole until current begins moving again.",
+            "confidence_note": "Moderate."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Downstream ambush point where muddy creek water mixes with clearer river/ICW flow",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail on 1/4 oz jighead",
+              "popping cork + soft shrimp"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/4–1/2 oz Carolina rig",
+            "presentation_tip": "Cast right onto the visible color/current line where bait tumbles out of the creek.",
+            "confidence_note": "Very high—the textbook Jacksonville creek-mouth bite."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Upstream lips and flooded bank corners of the funnel",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/4 oz jig",
+            "presentation_tip": "Position outside the mouth and cast with the incoming push into the funnel throat.",
+            "confidence_note": "High."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "red_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Smooth sandy slope along the transition from creek to main river",
+            "natural_baits": [
+              "mud minnow",
+              "live shrimp"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail dragged on bottom",
+              "gulp-style swimming mullet"
+            ],
+            "rig_setup": "2/0 circle or kahle hook · 20 lb fluorocarbon leader · 3/8 oz Carolina rig",
+            "presentation_tip": "Bounce slowly down the slope to provoke ambush flounder strikes.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Current rip and eddy pockets wrapping off each bank corner",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3.5\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork or 1/4 oz jighead",
+            "presentation_tip": "Focus on the final 2 hours of falling tide when every feeder marsh drains simultaneously.",
+            "confidence_note": "Very high."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "gray_snapper",
+              "common_snook"
+            ],
+            "holding_zone": "Cooler oxygenated Atlantic water pushing past creek-mouth points",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "topwater walking bait (dawn)",
+              "4\" paddle tail"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 25 lb fluorocarbon leader · popping cork or free-line",
+            "presentation_tip": "Dawn incoming tides deliver the most consistent summer action before heat stalls the bite.",
+            "confidence_note": "High."
+          },
+          "slack": {
+            "target_species": [
+              "gray_snapper",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Shaded bank overhangs and deepest trough in the mouth",
+            "natural_baits": [
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "1/4 oz jighead + soft shrimp",
+              "weighted fluke"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 1/4–3/8 oz Carolina rig",
+            "presentation_tip": "Use live bait scent to trigger hesitant midday fish.",
+            "confidence_note": "Moderate."
+          },
+          "outgoing": {
+            "target_species": [
+              "spotted_seatrout",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Outside seam where creek plume collides with river/ICW flow",
+            "natural_baits": [
+              "live shrimp",
+              "finger mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · popping cork (24\" drop)",
+            "presentation_tip": "Work the calm eddy edge just outside the heaviest rush.",
+            "confidence_note": "High."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "flounder"
+            ],
+            "holding_zone": "Shallow corner points herding finger mullet into the creek",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "4\" paddle tail on 1/4 oz jighead",
+              "topwater spook"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 20–25 lb fluorocarbon leader · 1/4–1/2 oz Carolina rig",
+            "presentation_tip": "Cast slightly ahead of moving mullet pods and swim through them steadily.",
+            "confidence_note": "Very high."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "red_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Submerged silt-to-sand fan right at the creek mouth apron",
+            "natural_baits": [
+              "mud minnow",
+              "live shrimp",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "3\" paddle tail",
+              "scented curly-tail grub"
+            ],
+            "rig_setup": "2/0 circle hook · 20 lb fluorocarbon leader · 3/8–1/2 oz Carolina rig",
+            "presentation_tip": "Remember statewide flounder closure Oct 15–Nov 30.",
+            "confidence_note": "High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "black_drum"
+            ],
+            "holding_zone": "Heavy drainage rip extending 20–50 yards out into main channel",
+            "natural_baits": [
+              "finger mullet",
+              "live shrimp",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "popping cork + soft shrimp",
+              "4\" paddle tail on 1/4 oz jighead"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 20–25 lb fluorocarbon leader · popping cork or 1/2 oz Carolina",
+            "presentation_tip": "Top seasonal pattern in Duval County—ride the tide from Mayport upriver to hit multiple windows.",
+            "confidence_note": "Peak confidence across all Duval tidal creeks."
+          }
+        }
+      }
+    },
+    "channel_dropoff": {
+      "label": "Channel Drop-Off",
+      "description": "Steep dredged ledges (12–45 ft) along the St. Johns River shipping channel and ICW shelf breaks.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "black_drum",
+              "sheepshead",
+              "red_drum"
+            ],
+            "holding_zone": "Deep shelf breaks (18–35 ft) and hard shell ledges stabilizing water temp",
+            "natural_baits": [
+              "blue crab quarter",
+              "fresh shrimp",
+              "fiddler crab"
+            ],
+            "artificial_lures": [
+              "1/2–3/4 oz jighead + dark paddle tail",
+              "metal jig"
+            ],
+            "rig_setup": "3/0–5/0 circle hook · 30–40 lb fluorocarbon leader · 1–3 oz fish-finder rig",
+            "presentation_tip": "Hold right on the contour break using fishfinder/sonar; deep winter fish rarely chase upward.",
+            "confidence_note": "High for winter black drum in the lower St. Johns."
+          },
+          "slack": {
+            "target_species": [
+              "black_drum",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Base of the ledge where sand flattens into deep mud",
+            "natural_baits": [
+              "fresh shrimp",
+              "cut mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "1/2 oz bucktail jig + plastic trailer"
+            ],
+            "rig_setup": "3/0 circle hook · 30 lb fluorocarbon leader · 1 oz fish-finder rig",
+            "presentation_tip": "Great brief window to drop lighter lead straight down steep St. Johns ledges.",
+            "confidence_note": "High."
+          },
+          "outgoing": {
+            "target_species": [
+              "black_drum",
+              "red_drum",
+              "spotted_seatrout"
+            ],
+            "holding_zone": "Down-current ledge shadows below 15 ft",
+            "natural_baits": [
+              "blue crab",
+              "live or dead shrimp",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "3/4 oz jighead + 4\" paddle tail"
+            ],
+            "rig_setup": "4/0 circle hook · 30–40 lb fluorocarbon leader · 2–4 oz fish-finder rig",
+            "presentation_tip": "Be mindful of ship wakes and reversing-flow St. Johns currents; increase weight cleanly to hold bottom.",
+            "confidence_note": "High."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "black_drum",
+              "whiting"
+            ],
+            "holding_zone": "Mid-slope step-downs (10–20 ft) where rising current pushes bait up-shelf",
+            "natural_baits": [
+              "fresh shrimp",
+              "cut crab",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "1/2 oz jighead + 4\" swimbait",
+              "bucktail jig"
+            ],
+            "rig_setup": "2/0–4/0 circle hook · 30 lb fluorocarbon leader · 1–2 oz fish-finder rig",
+            "presentation_tip": "Stagger one rod high on the lip and one deeper on the slope to dial in holding depth.",
+            "confidence_note": "High."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "whiting",
+              "red_drum"
+            ],
+            "holding_zone": "Clean sandy shoulder right along the top edge of the drop",
+            "natural_baits": [
+              "mud minnow",
+              "fresh shrimp strip"
+            ],
+            "artificial_lures": [
+              "3/8–1/2 oz jighead + curly tail",
+              "gulp swimming mullet"
+            ],
+            "rig_setup": "2/0 circle hook · 20–25 lb fluorocarbon leader · 1 oz Carolina rig",
+            "presentation_tip": "Drift slowly parallel to the drop-off so baits stay in the strike zone longer.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "whiting"
+            ],
+            "holding_zone": "Downstream rim where flat-water bait tumbles over the ledge edge",
+            "natural_baits": [
+              "live shrimp",
+              "cut mullet",
+              "mud minnow"
+            ],
+            "artificial_lures": [
+              "1/2 oz jighead + paddle tail",
+              "bucktail jig"
+            ],
+            "rig_setup": "3/0 circle hook · 30 lb fluorocarbon leader · 1.5–2.5 oz fish-finder rig",
+            "presentation_tip": "Check depth sounder for suspended baitballs pinned along the sharp edge.",
+            "confidence_note": "High."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "gray_snapper",
+              "whiting"
+            ],
+            "holding_zone": "Cooler deep-water pockets along channel bends and submerged rubble",
+            "natural_baits": [
+              "live shrimp",
+              "cut mullet",
+              "live pinfish"
+            ],
+            "artificial_lures": [
+              "1/2–3/4 oz jighead + swimbait"
+            ],
+            "rig_setup": "3/0–5/0 circle hook · 30–40 lb fluorocarbon leader · 2–3 oz fish-finder rig",
+            "presentation_tip": "Channel ledges remain cooler and more oxygenated than shallow mudflats during peak August heat.",
+            "confidence_note": "High."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "whiting",
+              "gray_snapper"
+            ],
+            "holding_zone": "Shaded edge transitions and small bottom irregularities",
+            "natural_baits": [
+              "fresh shrimp",
+              "mud minnow",
+              "cut fish strip"
+            ],
+            "artificial_lures": [
+              "1/2 oz bucktail + scented trailer"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 25 lb fluorocarbon leader · 1 oz Carolina rig",
+            "presentation_tip": "Keep moving along the contour until finding active marks on sonar.",
+            "confidence_note": "Moderate."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "common_snook",
+              "gray_snapper"
+            ],
+            "holding_zone": "Deep ambush shelves immediately below marker buoys and channel turns",
+            "natural_baits": [
+              "live mullet",
+              "blue crab",
+              "live pinfish"
+            ],
+            "artificial_lures": [
+              "3/4 oz jighead + 5\" paddle tail"
+            ],
+            "rig_setup": "4/0–6/0 circle hook · 40–50 lb fluorocarbon leader · 2–4 oz fish-finder rig",
+            "presentation_tip": "Be aware of shipping-channel commercial vessel traffic and always stay clear of active lanes.",
+            "confidence_note": "High; verify snook closed season Jun 1–Aug 31."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "black_drum",
+              "whiting"
+            ],
+            "holding_zone": "Main river funnel feeding migrating bull reds and mullet upriver",
+            "natural_baits": [
+              "blue crab half",
+              "fresh cut mullet",
+              "live shrimp"
+            ],
+            "artificial_lures": [
+              "3/4 oz jighead + 5\" swimbait"
+            ],
+            "rig_setup": "5/0–7/0 circle hook · 40–50 lb fluorocarbon leader · 3–5 oz fish-finder rig",
+            "presentation_tip": "Circle hooks set themselves as fish swim away—reel steadily rather than jerking.",
+            "confidence_note": "Very high during Oct–Nov bull red migration."
+          },
+          "slack": {
+            "target_species": [
+              "flounder",
+              "whiting",
+              "red_drum"
+            ],
+            "holding_zone": "Upper sandy lip transitioning into deep drop",
+            "natural_baits": [
+              "mud minnow",
+              "fresh shrimp"
+            ],
+            "artificial_lures": [
+              "1/2 oz jighead + curly-tail grub"
+            ],
+            "rig_setup": "2/0–3/0 circle hook · 25 lb fluorocarbon leader · 1 oz Carolina rig",
+            "presentation_tip": "Observe Oct 15–Nov 30 statewide flounder closure.",
+            "confidence_note": "High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "spotted_seatrout",
+              "black_drum"
+            ],
+            "holding_zone": "Current seams wrapping down-ledge behind sharp bends",
+            "natural_baits": [
+              "cut mullet",
+              "live shrimp",
+              "blue crab"
+            ],
+            "artificial_lures": [
+              "3/4 oz bucktail jig",
+              "4–5\" paddle tail"
+            ],
+            "rig_setup": "4/0–5/0 circle hook · 40 lb fluorocarbon leader · 2–4 oz fish-finder rig",
+            "presentation_tip": "Lower river ledges near Blount Island and Mayport fire hard on peak fall ebbs.",
+            "confidence_note": "Very high."
+          }
+        }
+      }
+    },
+    "surf_trough": {
+      "label": "Surf Trough",
+      "description": "Atlantic beachfront gutters, sandbar cuts, and wash zones from Huguenot Memorial Park through Atlantic, Neptune, and Jacksonville Beach.",
+      "seasons": {
+        "winter": {
+          "incoming": {
+            "target_species": [
+              "whiting",
+              "pompano",
+              "black_drum"
+            ],
+            "holding_zone": "First inner trough right behind the breaking shore wave (15–40 yds out)",
+            "natural_baits": [
+              "sand flea (mole crab)",
+              "fresh peeled shrimp",
+              "clam strip / Fishbites"
+            ],
+            "artificial_lures": [
+              "1/4–1/2 oz pompano goofy jig"
+            ],
+            "rig_setup": "Dual-dropper surf rig · #2–1/0 circle hooks · 20 lb fluorocarbon · 2–4 oz sputnik/pyramid sinker",
+            "presentation_tip": "Pair a small piece of fresh shrimp or sand flea with a bright orange/pink Fishbites strip so bait stays on.",
+            "confidence_note": "High for winter Duval surf whiting and occasional pompano."
+          },
+          "slack": {
+            "target_species": [
+              "whiting",
+              "pompano",
+              "red_drum"
+            ],
+            "holding_zone": "Deepest gutter pocket directly adjacent to visible sandbar cuts",
+            "natural_baits": [
+              "fresh shrimp",
+              "sand flea",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "pompano jig bounced slowly"
+            ],
+            "rig_setup": "Dual-dropper surf rig · #1–1/0 circle hooks · 20 lb fluorocarbon · 2–3 oz pyramid sinker",
+            "presentation_tip": "Read the beach at low tide to mark deep troughs and return when flood fills them.",
+            "confidence_note": "Moderate."
+          },
+          "outgoing": {
+            "target_species": [
+              "whiting",
+              "black_drum",
+              "red_drum"
+            ],
+            "holding_zone": "Outer bar slope where foamy rip current drains sideways through a cut",
+            "natural_baits": [
+              "fresh shrimp",
+              "blue crab quarter",
+              "sand flea"
+            ],
+            "artificial_lures": [
+              "1/2 oz spoon or jighead + paddle tail"
+            ],
+            "rig_setup": "Dual-dropper or single fish-finder · 1/0–3/0 circle hook · 25 lb fluorocarbon · 3–4 oz sputnik",
+            "presentation_tip": "Never wade into fast rip cuts; cast across the calm foam line flanking the exit.",
+            "confidence_note": "High; winter surf whiting run steadily from Nov–Mar."
+          }
+        },
+        "spring": {
+          "incoming": {
+            "target_species": [
+              "pompano",
+              "whiting",
+              "red_drum"
+            ],
+            "holding_zone": "Clean emerald water flooding the inner trough and outer bar edge",
+            "natural_baits": [
+              "sand flea",
+              "fresh peeled shrimp",
+              "Fishbites (EZ Flea / Shrimp)"
+            ],
+            "artificial_lures": [
+              "3/8 oz yellow/pink pompano jig"
+            ],
+            "rig_setup": "Pompano double-dropper rig · #1–1/0 circle hooks · 20 lb fluorocarbon · 2–4 oz sputnik",
+            "presentation_tip": "Spring pompano migration peaks when surf temp climbs past 68°F and water clears green.",
+            "confidence_note": "Very high during Apr–May NEFL pompano run."
+          },
+          "slack": {
+            "target_species": [
+              "whiting",
+              "pompano",
+              "flounder"
+            ],
+            "holding_zone": "Lip of the inner sandbar drop",
+            "natural_baits": [
+              "sand flea",
+              "fresh shrimp",
+              "small mud minnow"
+            ],
+            "artificial_lures": [
+              "1/4 oz jighead + curly-tail grub"
+            ],
+            "rig_setup": "Dual-dropper rig · #1 circle hooks · 20 lb fluorocarbon · 2 oz pyramid sinker",
+            "presentation_tip": "Keep one rod short in the whitewater wash and one longer past the first bar.",
+            "confidence_note": "Moderate–High."
+          },
+          "outgoing": {
+            "target_species": [
+              "pompano",
+              "whiting",
+              "red_drum"
+            ],
+            "holding_zone": "Outer sandbar drop and lateral current seams between waves",
+            "natural_baits": [
+              "sand flea",
+              "fresh shrimp",
+              "clam strip"
+            ],
+            "artificial_lures": [
+              "1/2 oz goofy jig",
+              "small silver spoon"
+            ],
+            "rig_setup": "Pompano double-dropper · #1–1/0 circle hooks · 20 lb fluorocarbon · 3–4 oz sputnik",
+            "presentation_tip": "Use bead/float rigs only in legal hook counts—no multiple hooks with natural bait if prohibited on specific species.",
+            "confidence_note": "High."
+          }
+        },
+        "summer": {
+          "incoming": {
+            "target_species": [
+              "whiting",
+              "pompano",
+              "red_drum"
+            ],
+            "holding_zone": "Cooler morning swash and first clean trough before beach crowds arrive",
+            "natural_baits": [
+              "sand flea",
+              "fresh shrimp",
+              "cut mullet"
+            ],
+            "artificial_lures": [
+              "1/2 oz silver spoon",
+              "pompano jig"
+            ],
+            "rig_setup": "Dual-dropper rig · #1–1/0 circle hooks · 20 lb fluorocarbon · 2–3 oz pyramid sinker",
+            "presentation_tip": "Fish sunrise to 9 AM for best comfort, cooler water, and clear beaches.",
+            "confidence_note": "Moderate–High."
+          },
+          "slack": {
+            "target_species": [
+              "whiting",
+              "red_drum",
+              "flounder"
+            ],
+            "holding_zone": "Close-in wash pockets where sand fleas burrow",
+            "natural_baits": [
+              "sand flea",
+              "small peeled shrimp"
+            ],
+            "artificial_lures": [
+              "1/4 oz jighead + shrimp plastic"
+            ],
+            "rig_setup": "Light surf rod · #2–#1 circle hook · 15–20 lb fluorocarbon · 1–2 oz weight",
+            "presentation_tip": "Rake live sand fleas right out of the wet swash zone between sets for free top-tier bait.",
+            "confidence_note": "Moderate."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "whiting",
+              "pompano"
+            ],
+            "holding_zone": "Sandbar cuts draining bait back to the outer trough",
+            "natural_baits": [
+              "fresh shrimp",
+              "finger mullet",
+              "sand flea"
+            ],
+            "artificial_lures": [
+              "3/4 oz silver spoon",
+              "4\" paddle tail"
+            ],
+            "rig_setup": "Fish-finder or dropper · 2/0–4/0 circle hook · 25–30 lb fluorocarbon · 3–4 oz sputnik",
+            "presentation_tip": "Watch for birds diving on bait schools within casting range along the second bar.",
+            "confidence_note": "Moderate–High."
+          }
+        },
+        "fall": {
+          "incoming": {
+            "target_species": [
+              "red_drum",
+              "pompano",
+              "whiting"
+            ],
+            "holding_zone": "Churning surf trough packed with southward-migrating mullet schools",
+            "natural_baits": [
+              "fresh finger mullet",
+              "blue crab quarter",
+              "sand flea"
+            ],
+            "artificial_lures": [
+              "1 oz silver spoon",
+              "4–5\" swimbait"
+            ],
+            "rig_setup": "Heavy surf fish-finder rig · 5/0–7/0 circle hook · 40–50 lb fluorocarbon · 4–6 oz sputnik",
+            "presentation_tip": "Fall surf bull redfish run peaks Sept–Nov; rinse reels with fresh water immediately after salt spray.",
+            "confidence_note": "Very high along Huguenot and Jacksonville Beach."
+          },
+          "slack": {
+            "target_species": [
+              "pompano",
+              "whiting",
+              "flounder"
+            ],
+            "holding_zone": "Inside gutter pockets where sand drops abruptly",
+            "natural_baits": [
+              "sand flea",
+              "fresh shrimp",
+              "finger mullet"
+            ],
+            "artificial_lures": [
+              "pompano jig",
+              "3\" paddle tail"
+            ],
+            "rig_setup": "Dual-dropper rig · #1–2/0 circle hooks · 20 lb fluorocarbon · 2–3 oz pyramid sinker",
+            "presentation_tip": "Observe Oct 15–Nov 30 statewide flounder closure before retaining.",
+            "confidence_note": "High."
+          },
+          "outgoing": {
+            "target_species": [
+              "red_drum",
+              "pompano",
+              "whiting"
+            ],
+            "holding_zone": "Outer bar slope and rip edges dumping mullet off the beach",
+            "natural_baits": [
+              "cut mullet",
+              "sand flea",
+              "fresh shrimp"
+            ],
+            "artificial_lures": [
+              "1 oz Kastmaster/spoon",
+              "4\" paddle tail"
+            ],
+            "rig_setup": "Fish-finder or dropper · 2/0–6/0 circle hook · 30–50 lb fluorocarbon · 4–6 oz sputnik",
+            "presentation_tip": "Keep rod tips high in beach spikes to stay above rolling shorebreak seaweed.",
+            "confidence_note": "Very high—prime NEFL surf fishing season."
+          }
+        }
+      }
+    }
+  },
+  "species_rules_nefl": {
+    "red_drum": {
+      "common_name": "Red Drum (Redfish)",
+      "scientific_name": "Sciaenops ocellatus",
+      "region": "Northeast Florida (Nassau/Duval/St. Johns/Flagler)",
+      "size_limit": "18\"–27\" TL slot",
+      "slot_min_in": 18,
+      "slot_max_in": 27,
+      "measure_type": "TL",
+      "daily_bag_limit": 1,
+      "vessel_limit": 4,
+      "over_slot_allowed": false,
+      "closed_season": "Open year-round in FL state waters (prohibited in federal waters >3 nm Atlantic)",
+      "gear_notes": "Hook-and-line or cast net only; gigging, spearing, and snatching prohibited. For-hire captain/crew cannot retain bag limit.",
+      "fwc_source_url": "https://www.eregulations.com/florida/fishing/saltwater/management-zones"
+    },
+    "spotted_seatrout": {
+      "common_name": "Spotted Seatrout",
+      "scientific_name": "Cynoscion nebulosus",
+      "region": "Northeast Florida (effective April 1, 2026 FWC regional rules)",
+      "size_limit": "15\"–19\" TL slot",
+      "slot_min_in": 15,
+      "slot_max_in": 19,
+      "measure_type": "TL",
+      "daily_bag_limit": 3,
+      "vessel_limit": null,
+      "over_slot_allowed": false,
+      "closed_season": "Open year-round in Northeast region (no over-slot fish allowed)",
+      "gear_notes": "Verify live FWC regional maps before traveling south into Indian River Lagoon zone (closed Nov 1–Dec 31, bag 2).",
+      "fwc_source_url": "https://www.eregulations.com/florida/fishing/saltwater/management-zones"
+    },
+    "sheepshead": {
+      "common_name": "Sheepshead",
+      "scientific_name": "Archosargus probatocephalus",
+      "region": "Florida Statewide (State & Federal)",
+      "size_limit": "12\" TL minimum",
+      "slot_min_in": 12,
+      "slot_max_in": null,
+      "measure_type": "TL",
+      "daily_bag_limit": 8,
+      "vessel_limit": "50 per vessel during March–April only",
+      "over_slot_allowed": null,
+      "closed_season": "Open year-round",
+      "gear_notes": "Snatching prohibited. Strong teeth crush crabs/barnacles; short shank J-hooks or small circle hooks recommended.",
+      "fwc_source_url": "https://myfwc.com/fishing/saltwater/recreational/"
+    },
+    "flounder": {
+      "common_name": "Flounder (Southern & Gulf)",
+      "scientific_name": "Paralichthys lethostigma / P. albigutta",
+      "region": "Florida Statewide",
+      "size_limit": "14\" TL minimum",
+      "slot_min_in": 14,
+      "slot_max_in": null,
+      "measure_type": "TL",
+      "daily_bag_limit": 5,
+      "vessel_limit": null,
+      "over_slot_allowed": null,
+      "closed_season": "Closed October 15–November 30 annually (statewide, all gear including gigging)",
+      "gear_notes": "Hook-and-line, spear, gig, seine, cast net legal outside closed season; snatching prohibited.",
+      "fwc_source_url": "https://myfwc.com/fishing/saltwater/recreational/"
+    },
+    "black_drum": {
+      "common_name": "Black Drum",
+      "scientific_name": "Pogonias cromis",
+      "region": "Florida Statewide (State & Federal)",
+      "size_limit": "14\"–24\" TL slot",
+      "slot_min_in": 14,
+      "slot_max_in": 24,
+      "measure_type": "TL",
+      "daily_bag_limit": 5,
+      "vessel_limit": null,
+      "over_slot_allowed": true,
+      "over_slot_note": "1 fish over 24\" TL allowed per person as part of the 5-fish daily bag.",
+      "closed_season": "Open year-round",
+      "gear_notes": "Snatching prohibited. Large adult 'big uglies' over 24\" are breeding stock; handle carefully if releasing.",
+      "fwc_source_url": "https://myfwc.com/fishing/saltwater/recreational/"
+    },
+    "pompano": {
+      "common_name": "Florida Pompano",
+      "scientific_name": "Trachinotus carolinus",
+      "region": "Florida Statewide",
+      "size_limit": "11\" FL minimum",
+      "slot_min_in": 11,
+      "slot_max_in": null,
+      "measure_type": "FL",
+      "daily_bag_limit": 6,
+      "vessel_limit": null,
+      "over_slot_allowed": null,
+      "closed_season": "Open year-round",
+      "gear_notes": "Hook-and-line, cast net, beach/haul seine only. No multiple hooks with natural bait; snatching prohibited. Confirm ID vs. Permit.",
+      "fwc_source_url": "https://myfwc.com/fishing/saltwater/recreational/"
+    },
+    "whiting": {
+      "common_name": "Whiting (Southern / Gulf Kingfish)",
+      "scientific_name": "Menticirrhus americanus / M. littoralis",
+      "region": "Florida Statewide",
+      "size_limit": "Unregulated (no minimum size)",
+      "slot_min_in": null,
+      "slot_max_in": null,
+      "measure_type": "N/A",
+      "daily_bag_limit": "No recreational bag limit (unregulated)",
+      "vessel_limit": null,
+      "over_slot_allowed": null,
+      "closed_season": "Open year-round",
+      "gear_notes": "Subject to general saltwater gear rules and valid Florida saltwater license unless exempt.",
+      "fwc_source_url": "https://www.eregulations.com/florida/fishing/saltwater/"
+    },
+    "gray_snapper": {
+      "common_name": "Gray (Mangrove) Snapper",
+      "scientific_name": "Lutjanus griseus",
+      "region": "Atlantic State Waters (0–3 nm)",
+      "size_limit": "10\" TL minimum (state waters); 12\" TL federal (>3 nm)",
+      "slot_min_in": 10,
+      "slot_max_in": null,
+      "measure_type": "TL",
+      "daily_bag_limit": 5,
+      "vessel_limit": null,
+      "over_slot_allowed": null,
+      "aggregate_note": "Included in the 10-fish per harvester snapper aggregate bag limit in state waters.",
+      "closed_season": "Open year-round",
+      "gear_notes": "Must remain landed whole (head and tail intact) until fishing is complete.",
+      "fwc_source_url": "https://myfwc.com/fishing/saltwater/recreational/"
+    },
+    "common_snook": {
+      "common_name": "Common Snook",
+      "scientific_name": "Centropomus undecimalis",
+      "region": "Northeast Florida Atlantic Management Region (incl. St. Johns River)",
+      "size_limit": "28\"–32\" TL slot",
+      "slot_min_in": 28,
+      "slot_max_in": 32,
+      "measure_type": "TL",
+      "daily_bag_limit": 1,
+      "vessel_limit": null,
+      "over_slot_allowed": false,
+      "closed_season": "Closed Dec 15–Jan 31 and Jun 1–Aug 31 annually",
+      "gear_notes": "Snook permit required to harvest (in addition to saltwater license unless exempt). Hook-and-line only; no cast nets or spears.",
+      "fwc_source_url": "https://www.eregulations.com/florida/fishing/saltwater/management-zones"
+    }
+  },
+  "public_data_sources": [
+    {
+      "id": "fwc_artificial_reefs",
+      "name": "FWC Artificial Reef Locations in Florida (MapServer)",
+      "agency": "Florida Fish and Wildlife Conservation Commission (FWC)",
+      "url": "https://gis.myfwc.com/mapping/rest/services/Open_Data/Artificial_Reef_Locations_in_Florida/MapServer",
+      "format": "Esri ArcGIS REST MapServer",
+      "use_in_engine": "Proxy structure layer for bridge_jetty and nearshore reef/rubble habitat matching"
+    },
+    {
+      "id": "fwc_oimmp_oysters",
+      "name": "FWC Oyster Integrated Mapping & Monitoring Program (OIMMP) — Oyster Beds in Florida",
+      "agency": "FWC Fish and Wildlife Research Institute (FWRI)",
+      "url": "https://geodata.myfwc.com/datasets/myfwc::oyster-beds-in-florida/about",
+      "index_url": "https://experience.arcgis.com/experience/4b82f5d17a794543bddf889472a763eb",
+      "format": "Feature Service / ArcGIS Hub GeoDataset",
+      "use_in_engine": "Live oyster reef polygon matching for oyster_edge habitat"
+    },
+    {
+      "id": "fwc_seagrass_habitat",
+      "name": "FWC Seagrass Habitat in Florida",
+      "agency": "FWC Fish and Wildlife Research Institute (FWRI)",
+      "url": "https://geodata.myfwc.com/datasets/myfwc::seagrass-habitat-in-florida/about",
+      "format": "Feature Service / ArcGIS Hub GeoDataset",
+      "use_in_engine": "Submerged aquatic vegetation matching for grass_flat habitat"
+    },
+    {
+      "id": "fwc_fish_range_finder",
+      "name": "FWC FishRangeFinder (County Presence & Distribution)",
+      "agency": "FWC Fish and Wildlife Research Institute (FWRI)",
+      "url": "https://gis.myfwc.com/FishRange/?page=Page&views=County-presence",
+      "format": "Interactive Web Map / County Presence Matrix",
+      "use_in_engine": "Cross-checks Duval/Northeast Florida species presence before displaying targets"
+    },
+    {
+      "id": "noaa_mrip",
+      "name": "NOAA Fisheries MRIP Recreational Fishing Data Downloads",
+      "agency": "NOAA Fisheries — Marine Recreational Information Program",
+      "url": "https://www.fisheries.noaa.gov/recreational-fishing-data/recreational-fishing-data-downloads",
+      "format": "Public-Use Survey Microdata & Estimates (CSV / SAS)",
+      "use_in_engine": "Seasonal recreational catch-composition baseline grounding for top 3 targets"
+    }
+  ]
+}

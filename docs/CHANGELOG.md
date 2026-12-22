@@ -2,6 +2,13 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.8.0] — 2026-12-22
+### Northeast Florida Habitat-to-Bait Engine, Offline Beginner Glossary & Zero External Font CDNs
+- **Static Offline Datasets (`data/`):** Added `nefl_habitat_bait_matrix_v1.json` (7 habitats × 4 seasons × 3 tide stages = 84 NEFL cells; 9 verified NEFL species rules) and `nefl_angler_boating_glossary_v1.json` (44 plain-English entries across 6 categories), served via whitelisted `/data/*.json` routes and precached in `public/sw.js` (`duvalwaters-offline-v1.8`).
+- **Tap-Spot Habitat Matcher (`public/js/habitat_engine.js`):** Implemented 3-priority `matchHabitat(lat, lon, meta, gisOverlays)` (explicit/keyword tags → Haversine `<= 0.45 mi` against cached GIS overlays → safe Atlantic/inland fallback with `"Estimated habitat"` badge), `America/New_York` `resolveSeason()`, `resolveTideStage()` with manual `In | Slack | Out` overrides, automatic FWC seasonal closure badges (Flounder Oct 15–Nov 30, Common Snook Dec 15–Jan 31 & Jun 1–Aug 31, NE Redfish/Trout NO over-slot, Sheepshead 50/vessel Mar–Apr), and mandatory FWC emergency-order disclaimer.
+- **Option A Chartplotter HUD Nudges & Offline Glossary:** Added one-time dismissible first-open coachmark (`dw_coach_habitat_v1`), subtle `New` dot on the Spot Drawer `"What's Here"` strip (`dw_seen_whats_here_v1`), expandable `Rig & FWC Rules ▾` chip, compact `Glossary` HUD button opening a slide-up offline-searchable Glossary Sheet (6 category chips + related-term jump pills), and pure-DOM dotted-underline inline jargon tooltips (`textContent` / `escapeHtml()`, zero unsafe `innerHTML`).
+- **Zero External Font CDNs:** Removed all `fonts.googleapis.com` and `fonts.gstatic.com` `<link>` tags, CSS references, and Helmet CSP allowlist entries; switched to native system geometric sans + monospace stacks.
+
 ## [1.7.1] — 2026-12-22
 ### Automatic Service Worker Update Reload
 - Added guarded `controllerchange` auto-reload + `{ updateViaCache: 'none' }` registration and `reg.update()` in `public/js/app.js` so returning users automatically reload onto new releases without needing a manual hard refresh.

@@ -1,10 +1,10 @@
 /**
- * DuvalWaters Offline Service Worker (v1.7.1)
+ * DuvalWaters Offline Service Worker (v1.8.0)
  * Precaches the app shell, self-hosted Leaflet 1.9.4 assets, PWA icons, offline
- * catch log module, and 2026 FWC Fish Guide & Florida Permits JSON so anglers
- * can verify size/bag limits, permits, and catches without cell reception.
+ * catch log & habitat/glossary modules, and 2026 FWC Fish Guide, Florida Permits,
+ * NEFL Habitat-to-Bait Matrix & Beginner Glossary JSON for zero-signal creeks.
  */
-const CACHE_NAME = 'duvalwaters-offline-v1.7.1';
+const CACHE_NAME = 'duvalwaters-offline-v1.8';
 
 const OFFLINE_ASSETS = [
   '/',
@@ -13,6 +13,7 @@ const OFFLINE_ASSETS = [
   '/css/styles.css',
   '/js/app.js',
   '/js/catch_log.js',
+  '/js/habitat_engine.js',
   '/vendor/leaflet/leaflet.css',
   '/vendor/leaflet/leaflet.js',
   '/vendor/leaflet/images/marker-icon.png',
@@ -28,6 +29,8 @@ const OFFLINE_ASSETS = [
   '/api/permits',
   '/data/fish_guide_2026.json',
   '/data/permits_2026.json',
+  '/data/nefl_habitat_bait_matrix_v1.json',
+  '/data/nefl_angler_boating_glossary_v1.json',
 ];
 
 self.addEventListener('install', (event) => {
@@ -64,10 +67,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background revalidation for offline-critical 2026 regulations
+  // Cache-first with background revalidation for offline-critical 2026 guides, habitat matrix & glossary
   const isOfflineCritical =
     url.pathname === '/data/fish_guide_2026.json' ||
     url.pathname === '/data/permits_2026.json' ||
+    url.pathname === '/data/nefl_habitat_bait_matrix_v1.json' ||
+    url.pathname === '/data/nefl_angler_boating_glossary_v1.json' ||
     url.pathname === '/api/fish-guide' ||
     url.pathname === '/api/permits';
 

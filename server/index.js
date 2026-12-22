@@ -56,13 +56,15 @@ const seed = {
   usgsSeed: await loadSeedJson('usgs_gauges_seed.json'),
   ndbcSeed: await loadSeedJson('ndbc_buoys_seed.json'),
   bonusDatasets: await loadSeedJson('bonus_free_water_datasets.json'),
+  habitatMatrix: await loadSeedJson('nefl_habitat_bait_matrix_v1.json'),
+  glossary: await loadSeedJson('nefl_angler_boating_glossary_v1.json'),
 };
 
 function buildHealthPayload() {
   return {
     ok: true,
     app: 'DuvalWaters',
-    version: '1.7.1',
+    version: '1.8.0',
     counts: {
       hotspots: seed.hotspots.length,
       ramps: seed.ramps.length,
@@ -70,6 +72,8 @@ function buildHealthPayload() {
       fishSpecies: seed.fishGuide.length,
       permits: seed.permits.length,
       bonusDatasets: seed.bonusDatasets.length,
+      habitatCells: seed.habitatMatrix.matrix_cell_count || 84,
+      glossaryTerms: Array.isArray(seed.glossary.entries) ? seed.glossary.entries.length : 0,
     },
     cache: getMarineCacheMeta(),
   };
@@ -109,6 +113,16 @@ app.get('/data/fish_guide_2026.json', (_req, res) => {
 app.get('/data/permits_2026.json', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.json(seed.permits);
+});
+
+app.get('/data/nefl_habitat_bait_matrix_v1.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(seed.habitatMatrix);
+});
+
+app.get('/data/nefl_angler_boating_glossary_v1.json', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.json(seed.glossary);
 });
 
 app.get('/api/live/tides', async (req, res) => {
@@ -221,7 +235,7 @@ app.use((_err, _req, res, _next) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`DuvalWaters v1.7.1 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
+  console.log(`DuvalWaters v1.8.0 Mobile-First Angler GIS running securely at http://localhost:${PORT}`);
 });
 
 function gracefulShutdown(signal) {

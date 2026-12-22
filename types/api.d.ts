@@ -1,5 +1,5 @@
 /**
- * DuvalWaters v1.7.0 — Shared API, Security & Marine Telemetry Type Definitions
+ * DuvalWaters v1.8.0 — Shared API, Security & Marine Telemetry Type Definitions
  * Drop-in reference types matching patches_2026-12-21 (DEC-01, DEC-03, DEC-05, DEC-08).
  */
 
@@ -43,12 +43,14 @@ export interface HealthCounts {
   fishSpecies: number;
   permits: number;
   bonusDatasets: number;
+  habitatCells?: number;
+  glossaryTerms?: number;
 }
 
 export interface HealthPayload {
   ok: true;
   app: 'DuvalWaters';
-  version: '1.5.0' | '1.6.0' | '1.7.0' | '1.7.1';
+  version: '1.5.0' | '1.6.0' | '1.7.0' | '1.7.1' | '1.8.0';
   counts: HealthCounts;
   cache: MarineCacheMetaMap;
 }

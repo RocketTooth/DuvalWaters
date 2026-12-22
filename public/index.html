@@ -16,9 +16,6 @@
   <meta property="og:description" content="Precision Chartplotter HUD: 48 public ramps, 18 hotspots, live NOAA tides &amp; USGS backflow lag, Go/No-Go by Hull, offline 2026 FWC limits &amp; catch log." />
   <meta property="og:image" content="/assets/brand/duvalwaters-logo.jpg" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
@@ -99,6 +96,7 @@
                 placeholder="Filter spots, species, tide..."
                 aria-label="Filter hotspots"
               />
+              <div id="desktop-whats-here" class="whats-here-box"></div>
               <div id="desktop-hotspot-detail" class="selected-detail-box desktop-detail"></div>
               <div id="desktop-hotspot-list" class="hotspot-mini-list"></div>
             </div>
@@ -109,25 +107,40 @@
             <div id="map" role="application" aria-label="Jacksonville fishing hotspots, ramps, reefs, and telemetry map"></div>
             <div id="map-status-toast" class="map-status-toast hidden" role="status" aria-live="polite"></div>
 
-            <!-- Top-Right Floating Chartplotter Telemetry HUD (Hull + Mayport Chop Alert) -->
+            <!-- Top-Right Floating Chartplotter Telemetry HUD (Hull + Glossary + Mayport Chop Alert) -->
             <div class="map-hud-top">
-              <div class="map-hull-hud">
+              <div class="map-hud-top-row">
                 <button
                   type="button"
-                  id="map-hull-toggle"
+                  id="open-glossary-btn"
                   class="hud-pill"
-                  aria-expanded="false"
-                  aria-controls="map-hull-strip"
-                  title="Switch hull type for Go/No-Go Launch Index"
+                  aria-label="Open Beginner Angler and Boating Glossary"
+                  title="Offline Beginner Angler &amp; Boating Glossary (44 terms)"
                 >
-                  <span id="map-hull-label">Bay</span>
-                  <span aria-hidden="true">▾</span>
+                  <svg class="hud-ico-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                  </svg>
+                  <span>Glossary</span>
                 </button>
-                <div id="map-hull-strip" class="map-hull-strip hidden" role="group" aria-label="Quick hull selector">
-                  <button type="button" class="hull-btn hud-hull-chip" data-hull="kayak" aria-pressed="false">Kayak</button>
-                  <button type="button" class="hull-btn hud-hull-chip" data-hull="skiff" aria-pressed="false">Flats</button>
-                  <button type="button" class="hull-btn hud-hull-chip active" data-hull="bay" aria-pressed="true">Bay</button>
-                  <button type="button" class="hull-btn hud-hull-chip" data-hull="bank" aria-pressed="false">Bank</button>
+                <div class="map-hull-hud">
+                  <button
+                    type="button"
+                    id="map-hull-toggle"
+                    class="hud-pill"
+                    aria-expanded="false"
+                    aria-controls="map-hull-strip"
+                    title="Switch hull type for Go/No-Go Launch Index"
+                  >
+                    <span id="map-hull-label">Bay</span>
+                    <span aria-hidden="true">▾</span>
+                  </button>
+                  <div id="map-hull-strip" class="map-hull-strip hidden" role="group" aria-label="Quick hull selector">
+                    <button type="button" class="hull-btn hud-hull-chip" data-hull="kayak" aria-pressed="false">Kayak</button>
+                    <button type="button" class="hull-btn hud-hull-chip" data-hull="skiff" aria-pressed="false">Flats</button>
+                    <button type="button" class="hull-btn hud-hull-chip active" data-hull="bay" aria-pressed="true">Bay</button>
+                    <button type="button" class="hull-btn hud-hull-chip" data-hull="bank" aria-pressed="false">Bank</button>
+                  </div>
                 </div>
               </div>
               <button
@@ -136,6 +149,12 @@
                 class="hud-pill hud-pill-danger hidden"
                 title="Stacking opposing wind-vs-tide chop at Mayport Inlet — tap for Tides detail"
               >⚠ Mayport Chop</button>
+            </div>
+
+            <!-- One-Time Dismissible First-Open Coachmark (non-blocking above peek bar) -->
+            <div id="habitat-coachmark" class="habitat-coachmark hidden" role="status" aria-live="polite">
+              <span class="coachmark-text">New: Tap any spot for fish, holding zones &amp; bait</span>
+              <button type="button" id="coachmark-dismiss-btn" class="coachmark-btn">Got it</button>
             </div>
 
             <!-- Lower Thumb-Reach Floating HUD Bar (+ Log, Layers, GPS, Duval) -->
@@ -188,6 +207,7 @@
                   <button type="button" class="snap-btn" data-snap="full" aria-label="Full sheet">Full</button>
                 </div>
 
+                <div id="sheet-whats-here" class="whats-here-box"></div>
                 <div id="sheet-card-content" class="sheet-card-content"></div>
 
                 <div class="sheet-directory">
@@ -557,7 +577,58 @@
       </form>
     </section>
 
-    <!-- Compact 5-Tab Mobile Bottom Nav Bar (54px, strict 13px labels) -->
+    <!-- Inline Glossary Micro-Tooltip (non-blocking bottom micro-card) -->
+    <aside
+      id="glossary-micro-tooltip"
+      class="glossary-tooltip hidden"
+      role="region"
+      aria-live="polite"
+      aria-label="Glossary term definition"
+    >
+      <div class="glossary-tooltip-head">
+        <strong id="glossary-tip-term" class="glossary-tip-term"></strong>
+        <button type="button" id="close-glossary-tip-btn" class="icon-btn" aria-label="Close definition">✕</button>
+      </div>
+      <p id="glossary-tip-def" class="glossary-tip-def"></p>
+      <p id="glossary-tip-example" class="glossary-tip-example"></p>
+      <div class="glossary-tip-actions">
+        <button type="button" id="glossary-tip-full-btn" class="glossary-full-link">Full Glossary →</button>
+      </div>
+    </aside>
+
+    <!-- Slide-Up Offline Beginner Angler & Boating Glossary Sheet -->
+    <div id="glossary-backdrop" class="catch-backdrop hidden" aria-hidden="true"></div>
+    <section
+      id="glossary-modal"
+      class="glossary-sheet hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="glossary-modal-title"
+    >
+      <div class="catch-sheet-head">
+        <div>
+          <span class="sheet-kicker">100% OFFLINE BEGINNER GUIDE</span>
+          <h3 id="glossary-modal-title">Angler &amp; Boating Glossary</h3>
+        </div>
+        <button type="button" id="close-glossary-modal-btn" class="icon-btn" aria-label="Close glossary">✕</button>
+      </div>
+
+      <div class="glossary-search-wrap">
+        <input
+          type="search"
+          id="glossary-search"
+          class="search-input"
+          placeholder="Search tides, rigs, baits, slot limits..."
+          aria-label="Search glossary terms"
+        />
+        <span id="glossary-count" class="mono-badge">44 terms</span>
+      </div>
+
+      <div id="glossary-cat-chips" class="glossary-cat-chips" role="group" aria-label="Filter glossary by category"></div>
+      <div id="glossary-list" class="glossary-list"></div>
+    </section>
+
+    <!-- Sticky 5-Tab Mobile Bottom Nav Bar (54px, strict 13px labels) -->
     <nav class="bottom-nav" aria-label="Mobile navigation">
       <button type="button" class="bottom-nav-btn active" data-tab="map" aria-label="Map">
         <span class="nav-ico" aria-hidden="true">🗺</span>

@@ -1,0 +1,491 @@
+{
+  "schema_version": "1.0.0",
+  "generated_date": "2026-12-22",
+  "scope": "DuvalWaters B2B/Civic-Tech — Plain-English Beginner Angler & Boating Glossary (Northeast Florida / Duval County)",
+  "offline_ready": true,
+  "entry_count": 44,
+  "categories": [
+    {
+      "id": "tides_and_water",
+      "label": "Tides & Water"
+    },
+    {
+      "id": "bait_and_lures",
+      "label": "Bait & Lures"
+    },
+    {
+      "id": "rigs_and_gear",
+      "label": "Rigs & Gear"
+    },
+    {
+      "id": "habitat_and_structure",
+      "label": "Habitat & Structure"
+    },
+    {
+      "id": "regulations_and_safety",
+      "label": "Regulations & Safety"
+    },
+    {
+      "id": "boating_and_navigation",
+      "label": "Boating & Navigation"
+    }
+  ],
+  "entries": [
+    {
+      "term": "Slack Tide",
+      "category": "tides_and_water",
+      "short_def": "The brief pause when water stops moving between an incoming and outgoing tide.",
+      "plain_example": "At Mayport Jetties, slack tide is the calmest 20-minute window to hold bottom without heavy weights.",
+      "related_terms": [
+        "Incoming Tide",
+        "Outgoing Tide",
+        "Reverse-Flow Tide"
+      ]
+    },
+    {
+      "term": "Incoming Tide (Flood)",
+      "category": "tides_and_water",
+      "short_def": "Rising water flowing inward from the Atlantic Ocean up the St. Johns River and creeks.",
+      "plain_example": "Incoming tide pushes cleaner saltwater and shrimp back across oyster bars in Sisters Creek.",
+      "related_terms": [
+        "Outgoing Tide",
+        "Slack Tide",
+        "Current Seam"
+      ]
+    },
+    {
+      "term": "Outgoing Tide (Ebb)",
+      "category": "tides_and_water",
+      "short_def": "Falling water draining back out of marshes and creeks toward the ocean.",
+      "plain_example": "On an outgoing tide, redfish and trout wait at creek mouths to grab bait flushed out of the grass.",
+      "related_terms": [
+        "Incoming Tide",
+        "Creek Mouth",
+        "Current Seam"
+      ]
+    },
+    {
+      "term": "Reverse-Flow Tide (St. Johns Lag)",
+      "category": "tides_and_water",
+      "short_def": "Because the St. Johns flows north and sits flat, ocean tides push water upstream and reverse the river twice daily—with a 2–3 hour lag inland.",
+      "plain_example": "High tide at Main Street Bridge happens roughly 2 hours after Mayport, and nearly 3 hours later near Ortega.",
+      "related_terms": [
+        "Slack Tide",
+        "Incoming Tide",
+        "Outgoing Tide"
+      ]
+    },
+    {
+      "term": "Current Seam (Rip)",
+      "category": "tides_and_water",
+      "short_def": "The visible line on the surface where fast-moving water meets slower or calmer water.",
+      "plain_example": "Look for a rippled line stretching past Dames Point bridge pilings—predators patrol that edge for easy meals.",
+      "related_terms": [
+        "Eddy",
+        "Channel Drop-Off",
+        "Creek Mouth"
+      ]
+    },
+    {
+      "term": "Eddy",
+      "category": "tides_and_water",
+      "short_def": "A swirling pocket of slower water that forms behind rocks, docks, or bridge pilings.",
+      "plain_example": "Cast just behind a Mayport jetty boulder into the calm eddy so your shrimp rests where sheepshead hold.",
+      "related_terms": [
+        "Current Seam",
+        "Dock / Piling",
+        "Bridge / Jetty"
+      ]
+    },
+    {
+      "term": "Chop / Wind-Against-Tide",
+      "category": "tides_and_water",
+      "short_def": "Short, steep waves created when wind blows directly opposite the direction of tidal current.",
+      "plain_example": "An east wind hitting a strong outgoing tide at Mayport Inlet turns flat water into steep, wet chop.",
+      "related_terms": [
+        "Outgoing Tide",
+        "No-Wake Zone",
+        "Draft / Clearance"
+      ]
+    },
+    {
+      "term": "King Tide",
+      "category": "tides_and_water",
+      "short_def": "An exceptionally high spring tide caused by sun and moon alignment, often flooding marsh flats.",
+      "plain_example": "During October king tides, spartina grass flats flood deep enough for redfish to tail right near the marsh edge.",
+      "related_terms": [
+        "Spartina Grass Flat",
+        "Incoming Tide"
+      ]
+    },
+    {
+      "term": "Mud Minnow",
+      "category": "bait_and_lures",
+      "short_def": "A tough, small saltwater baitfish (mummichog) that stays alive on a hook far longer than shrimp.",
+      "plain_example": "Hook a mud minnow on a Carolina rig at Clapboard Creek when flounder and redfish are hugging the bottom.",
+      "related_terms": [
+        "Carolina Rig",
+        "Circle Hook",
+        "Fiddler Crab"
+      ]
+    },
+    {
+      "term": "Fiddler Crab",
+      "category": "bait_and_lures",
+      "short_def": "A tiny marsh crab with one oversized claw, prized as the top winter bait for sheepshead.",
+      "plain_example": "Drop a live fiddler crab straight down a barnacle-covered ICW dock piling for tapping sheepshead.",
+      "related_terms": [
+        "Dock / Piling",
+        "J-Hook",
+        "Oyster Bar"
+      ]
+    },
+    {
+      "term": "Sand Flea (Mole Crab)",
+      "category": "bait_and_lures",
+      "short_def": "A burrowing beach crustacean dug from wet wave wash and used as prime surf bait.",
+      "plain_example": "Scoop sand fleas in the receding waves at Atlantic Beach to catch pompano and whiting in the first trough.",
+      "related_terms": [
+        "Trough / Gut",
+        "Dropper Rig"
+      ]
+    },
+    {
+      "term": "Finger Mullet",
+      "category": "bait_and_lures",
+      "short_def": "Small juvenile mullet (3–6 inches) that flood Jacksonville creeks and beaches every fall.",
+      "plain_example": "From September to November, fish a live finger mullet near creek mouths to match what redfish are chasing.",
+      "related_terms": [
+        "Creek Mouth",
+        "Circle Hook"
+      ]
+    },
+    {
+      "term": "Paddle Tail",
+      "category": "bait_and_lures",
+      "short_def": "A soft plastic minnow lure with a flat, kicking tail that vibrates as you reel it.",
+      "plain_example": "Rig a 3-inch pearl paddle tail on a 1/4 oz jighead for an easy, all-season inshore search bait.",
+      "related_terms": [
+        "Jighead",
+        "Popping Cork"
+      ]
+    },
+    {
+      "term": "Topwater Plug",
+      "category": "bait_and_lures",
+      "short_def": "A floating hard lure that splashes or glides across the surface to trigger aggressive strikes.",
+      "plain_example": "Walk a topwater plug along flooded grass flats at sunrise before boat traffic wakes the water.",
+      "related_terms": [
+        "Spartina Grass Flat",
+        "Current Seam"
+      ]
+    },
+    {
+      "term": "Weedless Gold Spoon",
+      "category": "bait_and_lures",
+      "short_def": "A shiny, wobbling metal lure fitted with a wire guard to slide over grass and oyster shell without snagging.",
+      "plain_example": "Toss a gold spoon over shallow flooded marsh grass when wind makes floating rigs hard to cast.",
+      "related_terms": [
+        "Spartina Grass Flat",
+        "Oyster Bar"
+      ]
+    },
+    {
+      "term": "Natural vs. Artificial Bait",
+      "category": "bait_and_lures",
+      "short_def": "Natural bait is real organic food (shrimp, crabs, mullet); artificial lures are synthetic plastics or metal you animate.",
+      "plain_example": "Beginners usually catch more fish faster on live shrimp, then switch to paddle tails to cover water quickly.",
+      "related_terms": [
+        "Paddle Tail",
+        "Mud Minnow",
+        "Fiddler Crab"
+      ]
+    },
+    {
+      "term": "Popping Cork",
+      "category": "rigs_and_gear",
+      "short_def": "A weighted, cupped bobber that splashes and clicks when you jerk the rod, calling fish to your bait below.",
+      "plain_example": "Suspend live shrimp 24 inches under a popping cork along oyster edges to stay above sharp snags.",
+      "related_terms": [
+        "Oyster Bar",
+        "Fluorocarbon Leader"
+      ]
+    },
+    {
+      "term": "Carolina Rig",
+      "category": "rigs_and_gear",
+      "short_def": "A sliding egg sinker above a swivel and leader that lets live bait swim freely near the bottom.",
+      "plain_example": "A 1/2 oz Carolina rig with a mud minnow is a go-to setup for creek-mouth redfish and flounder.",
+      "related_terms": [
+        "Fish-Finder Rig",
+        "Mud Minnow",
+        "Fluorocarbon Leader"
+      ]
+    },
+    {
+      "term": "Fish-Finder Rig",
+      "category": "rigs_and_gear",
+      "short_def": "A heavy-current sliding weight rig using a snap clip so you can swap lead weights quickly without re-tying.",
+      "plain_example": "Use a 2–4 oz fish-finder rig at Mayport Jetties when strong tides lift lighter sinkers off the bottom.",
+      "related_terms": [
+        "Carolina Rig",
+        "Bridge / Jetty"
+      ]
+    },
+    {
+      "term": "Jighead",
+      "category": "rigs_and_gear",
+      "short_def": "A weighted hook with a molded lead head used to sink and swim soft plastic lures.",
+      "plain_example": "Pair a 1/4 oz jighead with a shrimp plastic along shallow docks; jump to 1/2 oz in deep bridge current.",
+      "related_terms": [
+        "Paddle Tail",
+        "Fluorocarbon Leader"
+      ]
+    },
+    {
+      "term": "Fluorocarbon Leader",
+      "category": "rigs_and_gear",
+      "short_def": "A tough, nearly invisible stretch of heavy fishing line tied between your main line and hook.",
+      "plain_example": "Use 20 lb fluorocarbon around oyster edges and 30–40 lb near barnacle-covered jetty rocks to resist cut-offs.",
+      "related_terms": [
+        "Oyster Bar",
+        "Popping Cork",
+        "Carolina Rig"
+      ]
+    },
+    {
+      "term": "Circle Hook vs. J-Hook",
+      "category": "rigs_and_gear",
+      "short_def": "A circle hook curves inward to hook fish safely in the corner of the jaw as you reel; a J-hook sets with a quick rod pull.",
+      "plain_example": "Never yank hard with a circle hook—just point the rod and reel steadily until the line comes tight.",
+      "related_terms": [
+        "Slot Limit",
+        "Over-Slot"
+      ]
+    },
+    {
+      "term": "Dropper Rig (Pompano Rig)",
+      "category": "rigs_and_gear",
+      "short_def": "A surf rig with two short side-branch hooks suspended above a bottom sinker to hold bait off the sand.",
+      "plain_example": "Bait both hooks with sand fleas and Shrimp Fishbites when casting into the Jacksonville Beach surf trough.",
+      "related_terms": [
+        "Trough / Gut",
+        "Sand Flea (Mole Crab)"
+      ]
+    },
+    {
+      "term": "Drag Setting",
+      "category": "rigs_and_gear",
+      "short_def": "The adjustable clutch on a reel that lets a big fish pull line out smoothly instead of snapping it.",
+      "plain_example": "Before leaving the ramp, pull line off by hand—it should take firm pressure but still slip smoothly without jerking.",
+      "related_terms": [
+        "Over-Slot",
+        "Fluorocarbon Leader"
+      ]
+    },
+    {
+      "term": "Oyster Rake / Oyster Bar",
+      "category": "habitat_and_structure",
+      "short_def": "A reef-like mound of living oysters and sharp shell along marsh banks that shelters crabs, shrimp, and fish.",
+      "plain_example": "Never step on oyster bars barefoot—shells cut like glass—and keep floating rigs slightly above the crest.",
+      "related_terms": [
+        "Popping Cork",
+        "Fluorocarbon Leader",
+        "Creek Mouth"
+      ]
+    },
+    {
+      "term": "Spartina Grass Flat",
+      "category": "habitat_and_structure",
+      "short_def": "Shallow coastal mudflats bordered by tall green marsh cordgrass that floods at high tide.",
+      "plain_example": "Redfish nose into spartina flats at high tide to hunt fiddler crabs crawling up the grass stalks.",
+      "related_terms": [
+        "King Tide",
+        "Weedless Gold Spoon",
+        "Topwater Plug"
+      ]
+    },
+    {
+      "term": "Channel Drop-Off",
+      "category": "habitat_and_structure",
+      "short_def": "The underwater cliff where shallow water abruptly plunges into a deeper dredged river or ICW channel.",
+      "plain_example": "During cold snaps, black drum and redfish stack along St. Johns channel drop-offs where water stays warmer.",
+      "related_terms": [
+        "Current Seam",
+        "Fish-Finder Rig"
+      ]
+    },
+    {
+      "term": "Trough / Gut (Cut)",
+      "category": "habitat_and_structure",
+      "short_def": "A deeper underwater lane running parallel to the beach between the dry shore and the outer sandbar.",
+      "plain_example": "Look for darker, smoother strips between breaking waves—that surf trough is where pompano and whiting cruise.",
+      "related_terms": [
+        "Sand Flea (Mole Crab)",
+        "Dropper Rig (Pompano Rig)"
+      ]
+    },
+    {
+      "term": "Creek Mouth",
+      "category": "habitat_and_structure",
+      "short_def": "The narrow funnel where a marsh tidal creek meets a larger river or the Intracoastal Waterway.",
+      "plain_example": "Creek mouths off Heckscher Drive concentrate fleeing bait every outgoing tide.",
+      "related_terms": [
+        "Outgoing Tide",
+        "Current Seam"
+      ]
+    },
+    {
+      "term": "Dock / Piling",
+      "category": "habitat_and_structure",
+      "short_def": "Wooden or concrete posts supporting piers and seawalls, typically coated in barnacles and mussels.",
+      "plain_example": "Shade and barnacles make ICW dock pilings top year-round stops for sheepshead and summer snapper.",
+      "related_terms": [
+        "Eddy",
+        "Fiddler Crab"
+      ]
+    },
+    {
+      "term": "Bridge / Jetty",
+      "category": "habitat_and_structure",
+      "short_def": "Massive rock walls or bridge fenders that break strong tidal flow and create deep predator ambush zones.",
+      "plain_example": "Mayport Jetties hold sheepshead in winter and giant bull redfish during the fall mullet run.",
+      "related_terms": [
+        "Eddy",
+        "Fish-Finder Rig",
+        "Chop / Wind-Against-Tide"
+      ]
+    },
+    {
+      "term": "Slot Limit",
+      "category": "regulations_and_safety",
+      "short_def": "A required size window—you may only keep fish between the minimum and maximum lengths; release all others.",
+      "plain_example": "In Northeast Florida, red drum have an 18–27 inch slot limit; fish under 18\" or over 27\" must go back.",
+      "related_terms": [
+        "Over-Slot",
+        "Bag vs. Vessel Cap",
+        "Total Length (TL) vs. Fork Length (FL)"
+      ]
+    },
+    {
+      "term": "Over-Slot",
+      "category": "regulations_and_safety",
+      "short_def": "A fish larger than the top end of the legal slot limit—usually protected breeding stock.",
+      "plain_example": "Northeast Florida allows ZERO over-slot redfish or spotted seatrout; revive large bull reds gently boatside.",
+      "related_terms": [
+        "Slot Limit",
+        "Circle Hook vs. J-Hook"
+      ]
+    },
+    {
+      "term": "Bag vs. Vessel Cap",
+      "category": "regulations_and_safety",
+      "short_def": "Bag limit is the max fish one person can keep per day; vessel cap is the max total allowed on an entire boat.",
+      "plain_example": "Even with 6 anglers aboard, Northeast Florida's red drum vessel cap limits the whole boat to 4 fish total.",
+      "related_terms": [
+        "Slot Limit",
+        "Emergency Order"
+      ]
+    },
+    {
+      "term": "Total Length (TL) vs. Fork Length (FL)",
+      "category": "regulations_and_safety",
+      "short_def": "Total Length measures mouth-closed to squeezed tail tip; Fork Length measures to the V-notch in the middle of the tail.",
+      "plain_example": "Redfish and trout use Total Length (TL), while Florida pompano are measured to Fork Length (FL).",
+      "related_terms": [
+        "Slot Limit"
+      ]
+    },
+    {
+      "term": "Closed Season",
+      "category": "regulations_and_safety",
+      "short_def": "Dates when you may NOT keep a species—catch-and-release is usually still allowed unless FWC states otherwise.",
+      "plain_example": "Flounder harvest is closed statewide October 15–November 30, and Atlantic snook close Dec 15–Jan 31 and Jun 1–Aug 31.",
+      "related_terms": [
+        "Emergency Order",
+        "Slot Limit"
+      ]
+    },
+    {
+      "term": "Emergency Order (FWC)",
+      "category": "regulations_and_safety",
+      "short_def": "A temporary rule change issued mid-season by FWC (often after freezes or red tide) that overrides printed charts.",
+      "plain_example": "Always double-check MyFWC.com before harvesting any fish—printed guides cannot show sudden closures.",
+      "related_terms": [
+        "Closed Season",
+        "Bag vs. Vessel Cap"
+      ]
+    },
+    {
+      "term": "State vs. Federal Waters",
+      "category": "regulations_and_safety",
+      "short_def": "Florida Atlantic state rules run from shore to 3 nautical miles out; federal rules apply beyond 3 miles.",
+      "plain_example": "Gray snapper are 10\" minimum inside 3 miles (state) but jump to 12\" minimum outside 3 miles (federal).",
+      "related_terms": [
+        "Slot Limit",
+        "Emergency Order"
+      ]
+    },
+    {
+      "term": "Wake / No-Wake Zone",
+      "category": "boating_and_navigation",
+      "short_def": "Posted areas (often manatee zones or ramps) requiring slow idle speed so your boat creates minimal waves.",
+      "plain_example": "Many Intracoastal stretches and creek entrances in Duval County enforce seasonal manatee slow/no-wake limits.",
+      "related_terms": [
+        "Channel Marker (Red Right Returning)",
+        "Draft / Clearance"
+      ]
+    },
+    {
+      "term": "Draft / Clearance",
+      "category": "boating_and_navigation",
+      "short_def": "Draft is how deep your boat hull sits below the waterline; clearance is the height needed under bridges.",
+      "plain_example": "Check low-tide depths before entering shallow marsh creeks so your hull or prop doesn't ground on oyster shell.",
+      "related_terms": [
+        "Outgoing Tide",
+        "Oyster Bar",
+        "Bridge / Jetty"
+      ]
+    },
+    {
+      "term": "Channel Marker (Red Right Returning)",
+      "category": "boating_and_navigation",
+      "short_def": "Navigation buoys showing safe deep water—keep red triangles/markers on your right side when returning from the ocean.",
+      "plain_example": "Heading back west from Mayport Inlet into the St. Johns River, keep red markers to your starboard (right) side.",
+      "related_terms": [
+        "Channel Drop-Off",
+        "Wake / No-Wake Zone"
+      ]
+    },
+    {
+      "term": "Bar Crossing / Inlet Safety",
+      "category": "boating_and_navigation",
+      "short_def": "Passing through the narrow river mouth where ocean swells collide with strong river tides.",
+      "plain_example": "Check NWS marine zone AMZ452 wind/swell alerts before crossing the St. Johns bar at Mayport.",
+      "related_terms": [
+        "Chop / Wind-Against-Tide",
+        "Outgoing Tide"
+      ]
+    },
+    {
+      "term": "Anchor Scope",
+      "category": "boating_and_navigation",
+      "short_def": "The ratio of anchor rope let out compared to water depth (commonly 5:1 in calm water, 7:1 in strong tide).",
+      "plain_example": "In 10 feet of moving river water, let out 50–70 feet of anchor line so your anchor bites bottom instead of dragging.",
+      "related_terms": [
+        "Current Seam",
+        "Reverse-Flow Tide (St. Johns Lag)"
+      ]
+    },
+    {
+      "term": "Kill Switch / Lanyard",
+      "category": "boating_and_navigation",
+      "short_def": "A safety cord clipped from the boat helm to the operator's wrist or PFD that stops the engine if knocked overboard.",
+      "plain_example": "Florida law requires wearing an engine cut-off lanyard on most boats under 26 feet whenever running above idle speed.",
+      "related_terms": [
+        "Bar Crossing / Inlet Safety",
+        "Wake / No-Wake Zone"
+      ]
+    }
+  ]
+}

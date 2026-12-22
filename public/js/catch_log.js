@@ -118,7 +118,7 @@ export function buildCatchesJson(records) {
   return JSON.stringify(
     {
       app: 'DuvalWaters',
-      version: '1.7.1',
+      version: '1.8.0',
       exportedAt: new Date().toISOString(),
       count: records.length,
       catches: records,
