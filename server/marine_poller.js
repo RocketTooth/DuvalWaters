@@ -1,10 +1,11 @@
 /**
- * DuvalWaters Live Marine & Hydrology Telemetry Poller (v1.4 — Zero API Keys)
+ * DuvalWaters Live Marine & Hydrology Telemetry Poller (v1.5.0 — Zero API Keys)
  * - NOAA CO-OPS Tides & Meteorological Products (Mayport 8720218 chain, America/New_York dates)
  * - USGS Instantaneous Values (Site 02246500: St. Johns River reversing discharge)
  * - NWS Marine Weather Alerts (Zone AMZ452 with NWS-compliant contact User-Agent)
  * - NOAA NDBC Waverider Buoy 41117 (St. Augustine 6 nm offshore swell/period/SST)
  * - In-flight Promise deduplication to prevent thundering-herd upstream fetches
+ * - RFC 6585 / RFC 9110 Retry-After parsing and bounded jittered exponential backoff (DEC-08)
  */
 
 const APP_URL = process.env.APP_PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || 'https://duvalwaters.app';
@@ -13,6 +14,10 @@ const USER_AGENT = `DuvalWaters-App/1.5.0 (${APP_URL}; contact: ${APP_EMAIL})`;
 const FETCH_TIMEOUT_MS = 15000;
 const TTL_1_MIN = 60 * 1000;
 const TTL_15_MIN = 15 * 60 * 1000;
+
+const MAX_RETRY_ATTEMPTS = 2;
+const BASE_BACKOFF_MS = 500;
+const MAX_BACKOFF_MS = 10000;
 
 const cache = new Map();
 const inFlight = new Map();
@@ -57,7 +62,39 @@ export function getMarineCacheMeta() {
   return out;
 }
 
-export async function fetchWithTimeout(url, headers = {}) {
+/**
+ * Parses RFC 6585 / RFC 9110 Retry-After header (seconds or HTTP-date)
+ * and clamps the delay safely to maxBackoffMs (default 10s).
+ */
+export function parseRetryAfterMs(headerValue, maxBackoffMs = MAX_BACKOFF_MS) {
+  if (!headerValue) return null;
+  const trimmed = String(headerValue).trim();
+  const seconds = Number(trimmed);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(seconds * 1000, maxBackoffMs);
+  }
+  const parsedDate = Date.parse(trimmed);
+  if (!Number.isNaN(parsedDate)) {
+    const diff = parsedDate - Date.now();
+    return Math.min(Math.max(diff, 0), maxBackoffMs);
+  }
+  return null;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function computeJitteredBackoffMs(
+  attempt,
+  baseBackoffMs = BASE_BACKOFF_MS,
+  maxBackoffMs = MAX_BACKOFF_MS
+) {
+  const exp = Math.min(baseBackoffMs * (2 ** attempt), maxBackoffMs);
+  return Math.round(exp * (0.5 + Math.random() * 0.5));
+}
+
+export async function fetchWithTimeout(url, headers = {}, retriesLeft = MAX_RETRY_ATTEMPTS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -65,6 +102,16 @@ export async function fetchWithTimeout(url, headers = {}) {
       signal: controller.signal,
       headers: { 'User-Agent': USER_AGENT, ...headers },
     });
+
+    if ((res.status === 429 || res.status === 503) && retriesLeft > 0) {
+      clearTimeout(timer);
+      const attempt = MAX_RETRY_ATTEMPTS - retriesLeft;
+      const retryAfterMs = parseRetryAfterMs(res.headers.get('retry-after'));
+      const waitMs = retryAfterMs !== null ? retryAfterMs : computeJitteredBackoffMs(attempt);
+      await sleep(waitMs);
+      return fetchWithTimeout(url, headers, retriesLeft - 1);
+    }
+
     if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(url).hostname}`);
     return res;
   } finally {

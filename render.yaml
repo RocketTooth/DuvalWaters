@@ -8,9 +8,11 @@ services:
     autoDeploy: true
     buildCommand: npm ci --omit=dev
     startCommand: npm start
-    healthCheckPath: /api/health
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
         value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
       - key: APP_CONTACT_EMAIL
         value: support@duvalwaters.app

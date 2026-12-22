@@ -21,10 +21,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
 
-// Required behind Render / Railway / Fly.io reverse proxies for accurate rate-limiting IP detection
-app.set('trust proxy', 1);
+// Required behind Render / Railway / Fly.io reverse proxies for accurate client IP detection.
+// Override via TRUST_PROXY_HOPS (e.g., 1 for Render, 2 if Cloudflare sits in front of Render).
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS || 1);
+app.set('trust proxy', Number.isFinite(trustProxyHops) ? trustProxyHops : 1);
 
-applySecurityMiddleware(app, { port: PORT });
+/**
+ * Optional external store swap for multi-instance deployments or restart persistence:
+ *   import { RedisStore } from 'rate-limit-redis';
+ *   import { createClient } from 'redis';
+ *   const redisClient = process.env.REDIS_URL ? createClient({ url: process.env.REDIS_URL }) : null;
+ *   if (redisClient) await redisClient.connect();
+ *   const rateLimitStore = redisClient ? new RedisStore({ sendCommand: (...args) => redisClient.sendCommand(args) }) : undefined;
+ */
+const rateLimitStore = undefined;
+
+applySecurityMiddleware(app, { port: PORT, rateLimitStore });
 app.use(express.json({ limit: '64kb' }));
 app.use(express.static(path.resolve(__dirname, '../public'), {
   setHeaders(res, filePath) {
@@ -46,8 +58,8 @@ const seed = {
   bonusDatasets: await loadSeedJson('bonus_free_water_datasets.json'),
 };
 
-app.get('/api/health', (_req, res) => {
-  res.json({
+function buildHealthPayload() {
+  return {
     ok: true,
     app: 'DuvalWaters',
     version: '1.5.0',
@@ -60,7 +72,16 @@ app.get('/api/health', (_req, res) => {
       bonusDatasets: seed.bonusDatasets.length,
     },
     cache: getMarineCacheMeta(),
-  });
+  };
+}
+
+// Root-level unthrottled health probe alias for Render / UptimeRobot
+app.get('/healthz', (_req, res) => {
+  res.json(buildHealthPayload());
+});
+
+app.get('/api/health', (_req, res) => {
+  res.json(buildHealthPayload());
 });
 
 app.get('/api/bootstrap', (_req, res) => {
