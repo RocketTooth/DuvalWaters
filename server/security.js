@@ -96,7 +96,10 @@ export function isHealthProbe(req) {
   );
 }
 
-export function applySecurityMiddleware(app, { port, rateLimitStore = undefined }) {
+export function applySecurityMiddleware(
+  app,
+  { port, rateLimitStore = undefined, ipRateLimitStore = undefined }
+) {
   app.disable('x-powered-by');
 
   app.use(helmet({
@@ -112,8 +115,10 @@ export function applySecurityMiddleware(app, { port, rateLimitStore = undefined 
     next();
   });
 
+  const isProd = process.env.NODE_ENV === 'production';
+  const defaultOrigins = isProd ? '' : `http://localhost:${port},http://127.0.0.1:${port}`;
   const allowedOrigins = new Set(
-    String(process.env.ALLOWED_ORIGIN || `http://localhost:${port},http://127.0.0.1:${port}`)
+    String(process.env.ALLOWED_ORIGIN || defaultOrigins)
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
@@ -121,8 +126,10 @@ export function applySecurityMiddleware(app, { port, rateLimitStore = undefined 
   if (process.env.RENDER_EXTERNAL_URL) {
     allowedOrigins.add(process.env.RENDER_EXTERNAL_URL.trim());
   }
-  allowedOrigins.add(`http://localhost:${port}`);
-  allowedOrigins.add(`http://127.0.0.1:${port}`);
+  if (!isProd) {
+    allowedOrigins.add(`http://localhost:${port}`);
+    allowedOrigins.add(`http://127.0.0.1:${port}`);
+  }
 
   app.use(cors({
     origin(origin, callback) {
@@ -135,21 +142,38 @@ export function applySecurityMiddleware(app, { port, rateLimitStore = undefined 
     methods: ['GET', 'HEAD', 'OPTIONS'],
   }));
 
+  const primaryMax = Number(process.env.RATE_LIMIT_MAX || 180);
+  const ipCeilingMax = Number(process.env.RATE_LIMIT_IP_MAX || primaryMax * 3);
+  const rateLimit429Handler = (_req, res) => {
+    res.setHeader('Retry-After', '60');
+    res.status(429).json({
+      error: 'Too many requests to DuvalWaters API. Please try again shortly.',
+      retryAfterSeconds: 60,
+    });
+  };
+
+  // Primary composite-keyed limiter (Bearer SHA-256 -> x-session-id -> x-device-id -> req.ip)
   app.use('/api/', rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: Number(process.env.RATE_LIMIT_MAX || 180),
+    max: primaryMax,
     standardHeaders: true,
     legacyHeaders: false,
     // Optional external store (e.g., RedisStore) for multi-instance/restart persistence
     ...(rateLimitStore ? { store: rateLimitStore } : {}),
     skip: isHealthProbe,
     keyGenerator: buildCompositeRateLimitKey,
-    handler: (_req, res) => {
-      res.setHeader('Retry-After', '60');
-      res.status(429).json({
-        error: 'Too many requests to DuvalWaters API. Please try again shortly.',
-        retryAfterSeconds: 60,
-      });
-    },
+    handler: rateLimit429Handler,
+  }));
+
+  // Secondary IP-based ceiling prevents bypassing quota by rotating x-session-id / x-device-id headers
+  app.use('/api/', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: ipCeilingMax,
+    standardHeaders: false,
+    legacyHeaders: false,
+    ...(ipRateLimitStore ? { store: ipRateLimitStore } : {}),
+    skip: isHealthProbe,
+    keyGenerator: (req) => `ip-ceil:${req.ip || req.socket?.remoteAddress || 'unknown'}`,
+    handler: rateLimit429Handler,
   }));
 }

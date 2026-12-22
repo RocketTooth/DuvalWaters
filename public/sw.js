@@ -1,5 +1,5 @@
 /**
- * DuvalWaters Offline Service Worker (v1.4)
+ * DuvalWaters Offline Service Worker (v1.5.0)
  * Precaches the app shell, self-hosted Leaflet 1.9.4 assets, PWA icons, and
  * 2026 FWC Fish Guide & Florida Permits JSON so anglers can verify size/bag
  * limits and permits without cell reception in Sisters Creek or offshore.

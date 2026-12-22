@@ -1,7 +1,7 @@
 /**
- * DuvalWaters v1.4 — Mobile-First Client Application
+ * DuvalWaters v1.5.0 — Mobile-First Client Application
  * Zero inline scripts; self-hosted Leaflet 1.9.4; strict HTML escaping; Sunlight Mode;
- * swipeable bottom sheet; offline-resilient 2026 FWC Fish Guide & Permits; lazy FWC/FDEP GIS layers.
+ * swipeable bottom sheet; offline-resilient 2026 FWC Fish Guide & Permits; lazy FWC/FDEP/NOAA GIS layers.
  */
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({

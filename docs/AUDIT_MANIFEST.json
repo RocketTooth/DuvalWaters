@@ -1,7 +1,7 @@
 {
   "project": "DuvalWaters",
   "version": "1.5.0",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-22",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
     "server": [
@@ -47,10 +47,23 @@
       "docs/CHANGELOG.md",
       "docs/AUDIT_MANIFEST.json",
       "docs/GEMINI_AUDIT_BRIEF.md"
+    ],
+    "types": [
+      "types/api.d.ts"
+    ],
+    "rootConfig": [
+      "package.json",
+      "package-lock.json",
+      "tsconfig.json",
+      "render.yaml",
+      ".gitignore",
+      ".env.example",
+      "README.md"
     ]
   },
   "activeApiRoutes": [
-    { "method": "GET", "path": "/api/health", "purpose": "Service status, v1.5.0 metadata, dataset record counts, and in-memory cache telemetry" },
+    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.5.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.5.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
     { "method": "GET", "path": "/api/bootstrap", "purpose": "All 6 core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 resident + non-resident permits, NOAA/USGS/NDBC seeds, bonus datasets)" },
     { "method": "GET", "path": "/api/fish-guide", "purpose": "Offline-cacheable 2026 NE Florida FWC Fish & Size Guide" },
     { "method": "GET", "path": "/api/permits", "purpose": "Offline-cacheable 2026 Florida Resident & Non-Resident Fishing Permits" },
@@ -160,10 +173,20 @@
   ],
   "security": {
     "helmetEnabled": true,
-    "trustProxy": 1,
+    "trustProxy": "configurable via TRUST_PROXY_HOPS (default 1 for Render; 2 behind Cloudflare + Render)",
     "gracefulShutdown": ["SIGTERM", "SIGINT"],
     "corsRejectMode": "callback(null, false)",
-    "rateLimit": { "windowMs": 900000, "max": 180, "scope": "/api/*" },
+    "localhostCorsGatedToNonProd": true,
+    "healthProbeExemption": "isHealthProbe() exempts GET/HEAD /health, /healthz, and /api/health from rate limiting",
+    "rateLimit": {
+      "windowMs": 900000,
+      "max": 180,
+      "scope": "/api/*",
+      "keyGenerator": "buildCompositeRateLimitKey() (Bearer SHA-256 -> x-session-id -> x-device-id -> req.ip)",
+      "ipCeilingMax": "RATE_LIMIT_IP_MAX (default 3x primary max = 540 per 15 min per IP)",
+      "retryAfterOn429Seconds": 60
+    },
+    "upstreamBackoff": "RFC 6585/9110 parseRetryAfterMs() clamped to 10s + jittered exponential backoff (500ms base, max 2 retries on HTTP 429/503)",
     "htmlEscaping": "Strict client esc() + safeUrl() protocol guard + server sanitizeStationId() allowlist",
     "inlineScriptsAllowed": false,
     "selfHostedLeaflet": true,
@@ -228,5 +251,5 @@
     "desktopSplitScreenBreakpointPx": 1024
   },
   "exportAuditCommand": "npm run export-audit",
-  "exportAuditExcluded": ["node_modules/", ".env", "*.db", "*.db-wal", "*.db-shm", "exports/"]
+  "exportAuditExcluded": ["node_modules/", ".env", ".env.* (except .env.example)", "*.db*", "*.sqlite*", "*.key", "*.pem", "exports/", ".git/", "_backups/"]
 }

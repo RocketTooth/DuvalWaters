@@ -1,8 +1,10 @@
 /**
  * DuvalWaters Audit Snapshot Exporter (`npm run export-audit`)
  * Builds exports/DuvalWaters_Audit_Snapshot_YYYYMMDD.zip containing:
- *   server/, public/, data/, docs/, package.json, .env.example, README.md
- * Strictly excludes: node_modules/, .env, *.db, *.db-wal, *.db-shm, exports/
+ *   server/, public/, data/, docs/, types/, package.json, package-lock.json,
+ *   tsconfig.json, render.yaml, .gitignore, .env.example, README.md
+ * Strictly excludes: node_modules/, .env, .env.* (except .env.example),
+ *   *.db*, *.sqlite*, *.key, *.pem, exports/, .git/, _backups/
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -19,7 +21,12 @@ const INCLUDE_ITEMS = [
   'public',
   'data',
   'docs',
+  'types',
   'package.json',
+  'package-lock.json',
+  'tsconfig.json',
+  'render.yaml',
+  '.gitignore',
   '.env.example',
   'README.md',
 ];
@@ -27,8 +34,13 @@ const INCLUDE_ITEMS = [
 const FORBIDDEN_PATTERNS = [
   /(^|[\\/])node_modules([\\/]|$)/i,
   /(^|[\\/])\.env$/i,
+  /(^|[\\/])\.env\.(?!example$)[^\\/]+$/i,
   /\.db(-wal|-shm)?$/i,
+  /\.sqlite[^\\/]*$/i,
+  /\.(key|pem)$/i,
   /(^|[\\/])exports([\\/]|$)/i,
+  /(^|[\\/])\.git([\\/]|$)/i,
+  /(^|[\\/])_backups([\\/]|$)/i,
 ];
 
 function isForbidden(relPath) {
