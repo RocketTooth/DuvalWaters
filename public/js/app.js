@@ -1,8 +1,8 @@
 /**
- * DuvalWaters v1.6.0 — Mobile-First Client Application
+ * DuvalWaters v1.7.0 — Option A: Precision Chartplotter HUD Client Application
  * Zero inline scripts; self-hosted Leaflet 1.9.4; strict HTML escaping; Sunlight Mode;
  * Go/No-Go by Hull Launch Index; Wind-vs-Tide Mayport Chop Indicator; Offline IndexedDB
- * Auto-Tagged Catch Log; Clean-Water Fallback Helper; swipeable bottom sheet; lazy GIS layers.
+ * Auto-Tagged Catch Log; Clean-Water Fallback Helper; 64px peek sheet; lazy GIS layers.
  */
 import {
   listCatches,
@@ -226,7 +226,7 @@ function applyTheme(sunlight) {
   if (btn) {
     btn.setAttribute('aria-pressed', String(state.sunlight));
     const lbl = btn.querySelector('.sun-label');
-    if (lbl) lbl.textContent = state.sunlight ? 'Dark Mode' : 'Sunlight';
+    if (lbl) lbl.textContent = state.sunlight ? 'Dark' : 'Sun';
   }
   if (metaTheme) {
     metaTheme.setAttribute('content', state.sunlight ? '#FFFFFF' : '#070D19');
@@ -342,7 +342,7 @@ function initTabs() {
   });
 }
 
-// ---------------- Swipeable Mobile Bottom Sheet (peek / half / full) ----------------
+// ---------------- Swipeable Mobile Bottom Sheet (64px peek / half / full) ----------------
 function setSheetSnap(snap) {
   const sheet = document.getElementById('map-sheet');
   if (!sheet) return;
@@ -353,12 +353,24 @@ function setSheetSnap(snap) {
   document.querySelectorAll('.snap-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.snap === snap);
   });
+  const expandBtn = document.getElementById('sheet-expand-btn');
+  if (expandBtn) {
+    expandBtn.textContent = snap === 'peek' ? 'Details ▴' : 'Close ▾';
+  }
 }
 
 function initBottomSheet() {
   const sheet = document.getElementById('map-sheet');
   const handle = document.getElementById('sheet-handle-zone');
   if (!sheet || !handle) return;
+
+  const expandBtn = document.getElementById('sheet-expand-btn');
+  if (expandBtn) {
+    expandBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSheetSnap(state.sheetSnap === 'peek' ? 'half' : 'peek');
+    });
+  }
 
   document.querySelectorAll('.snap-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
@@ -375,12 +387,12 @@ function initBottomSheet() {
   const getSnapOffsetPx = (snap) => {
     const h = sheet.getBoundingClientRect().height || 500;
     if (snap === 'full') return 0;
-    if (snap === 'half') return h * 0.44;
-    return Math.max(0, h - 134);
+    if (snap === 'half') return h * 0.42;
+    return Math.max(0, h - 64);
   };
 
   handle.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.snap-btn')) return;
+    if (e.target.closest('.snap-btn') || e.target.closest('#sheet-expand-btn')) return;
     dragging = true;
     moved = false;
     startY = e.clientY;
@@ -1363,10 +1375,18 @@ function renderMayportChop() {
   const row = document.getElementById('mayport-chop-row');
   const pill = document.getElementById('mayport-chop-pill');
   const detail = document.getElementById('mayport-chop-detail');
+  const mapPill = document.getElementById('map-chop-pill');
   const chop = computeMayportChop(state.marineConditions, state.backflowData, state.tidesData);
   state.mayportChop = chop;
-  if (!row || !pill || !detail) return;
 
+  if (mapPill) {
+    mapPill.classList.toggle('hidden', !chop.opposing);
+    if (chop.opposing) {
+      mapPill.title = chop.detail;
+    }
+  }
+
+  if (!row || !pill || !detail) return;
   row.classList.remove('hidden');
   pill.className = chop.status === 'warn'
     ? 'chop-pill chop-pill-warn'
@@ -1465,6 +1485,17 @@ function applyHullSelection(hullKey, { persist = true } = {}) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   });
+  const mapHullLabel = document.getElementById('map-hull-label');
+  if (mapHullLabel) {
+    const shortNames = { kayak: 'Kayak', skiff: 'Flats', bay: 'Bay', bank: 'Bank' };
+    mapHullLabel.textContent = shortNames[valid] || 'Bay';
+  }
+  const mapHullStrip = document.getElementById('map-hull-strip');
+  const mapHullToggle = document.getElementById('map-hull-toggle');
+  if (mapHullStrip && mapHullToggle && persist) {
+    mapHullStrip.classList.add('hidden');
+    mapHullToggle.setAttribute('aria-expanded', 'false');
+  }
   renderMayportChop();
   renderLaunchIndex();
   renderBestBiteWindow();
@@ -1481,6 +1512,21 @@ function initHullToggle() {
   document.querySelectorAll('.hull-btn[data-hull]').forEach((btn) => {
     btn.addEventListener('click', () => applyHullSelection(btn.dataset.hull));
   });
+
+  const mapHullToggle = document.getElementById('map-hull-toggle');
+  const mapHullStrip = document.getElementById('map-hull-strip');
+  if (mapHullToggle && mapHullStrip) {
+    mapHullToggle.addEventListener('click', () => {
+      const opening = mapHullStrip.classList.contains('hidden');
+      mapHullStrip.classList.toggle('hidden', !opening);
+      mapHullToggle.setAttribute('aria-expanded', String(opening));
+    });
+  }
+
+  const mapChopPill = document.getElementById('map-chop-pill');
+  if (mapChopPill) {
+    mapChopPill.addEventListener('click', () => switchTab('tides'));
+  }
 }
 
 function renderLaunchIndex() {
@@ -2030,6 +2076,7 @@ function initCatchLog(fishGuide = []) {
   }
 
   const openBtn = document.getElementById('open-catch-log-btn');
+  const mapLogBtn = document.getElementById('map-log-catch-btn');
   const closeBtn = document.getElementById('close-catch-modal-btn');
   const cancelBtn = document.getElementById('cancel-catch-modal-btn');
   const backdrop = document.getElementById('catch-log-backdrop');
@@ -2038,6 +2085,7 @@ function initCatchLog(fishGuide = []) {
   const exportCsvBtn = document.getElementById('export-catches-csv-btn');
 
   if (openBtn) openBtn.addEventListener('click', () => openCatchLogModal(''));
+  if (mapLogBtn) mapLogBtn.addEventListener('click', () => openCatchLogModal(''));
   if (closeBtn) closeBtn.addEventListener('click', closeCatchLogModal);
   if (cancelBtn) cancelBtn.addEventListener('click', closeCatchLogModal);
   if (backdrop) backdrop.addEventListener('click', closeCatchLogModal);

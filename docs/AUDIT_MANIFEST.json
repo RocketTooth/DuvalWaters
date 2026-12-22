@@ -1,6 +1,6 @@
 {
   "project": "DuvalWaters",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "updatedAt": "2026-12-22",
   "architecture": "Mobile-First Express + Self-Hosted Offline PWA (Zero Paid API Keys)",
   "directoryStructure": {
@@ -63,8 +63,8 @@
     ]
   },
   "activeApiRoutes": [
-    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.6.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
-    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.6.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET/HEAD", "path": "/healthz", "purpose": "Unthrottled root-level Render / UptimeRobot health probe returning v1.7.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
+    { "method": "GET/HEAD", "path": "/api/health", "purpose": "Service status, v1.7.0 metadata, dataset record counts, and in-memory cache telemetry (exempt via isHealthProbe)" },
     { "method": "GET", "path": "/api/bootstrap", "purpose": "All 6 core datasets (18 hotspots, 48 ramps, 9 bait shops, 2026 fish guide, 2026 resident + non-resident permits, NOAA/USGS/NDBC seeds, bonus datasets)" },
     { "method": "GET", "path": "/api/fish-guide", "purpose": "Offline-cacheable 2026 NE Florida FWC Fish & Size Guide" },
     { "method": "GET", "path": "/api/permits", "purpose": "Offline-cacheable 2026 Florida Resident & Non-Resident Fishing Permits" },
@@ -213,7 +213,7 @@
   },
   "offlineCache": {
     "serviceWorker": "/sw.js",
-    "cacheName": "duvalwaters-offline-v1.6",
+    "cacheName": "duvalwaters-offline-v1.7",
     "healthProbesBypassed": ["/health", "/healthz", "/api/health"],
     "clientIndexedDbStore": "duvalwaters_catch_log_v1 (offline auto-tagged catch log with JSON/CSV export)",
     "backgroundRevalidation": "event.waitUntil(networkPromise) on offline-critical guides",
@@ -242,15 +242,19 @@
     ]
   },
   "mobileAndSunlightChecks": {
+    "designPattern": "Option A — Precision Chartplotter HUD (~21% fixed chrome, ~79% visible map canvas on 375px)",
     "viewport": "100dvh + viewport-fit=cover + env(safe-area-inset-top/bottom)",
     "zeroHorizontalScroll": true,
-    "bottomNavTabs": ["Map", "Tides", "Fish Guide", "Bait & Permits", "Learn 101"],
+    "bottomNavTabs": ["Map", "Tides", "Fish", "Log", "Info"],
     "minTouchTargetPx": 44,
+    "minBodyAndLabelFontPx": 13,
     "minInputFontSizePx": 16,
-    "bottomSheetSnapStates": ["peek", "half", "full"],
-    "desktopMapFloatingControls": ["GPS", "Duval"],
+    "bottomSheetSnapStates": ["peek (64px)", "half", "full"],
+    "mapFloatingHudControls": ["Hull", "Mayport Chop Alert", "+ Log", "Layers", "GPS", "Duval"],
+    "desktopMapFloatingControls": ["Hull", "+ Log", "GPS", "Duval"],
     "focusPreservingLayerControls": true,
     "sunlightModeToggle": true,
+    "sunlightModeOpaqueHud": true,
     "sunlightModeBasemapSwap": "Esri Dark Gray Canvas <-> Esri World Street Map",
     "desktopSplitScreenBreakpointPx": 1024
   },

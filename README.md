@@ -1,4 +1,4 @@
-# DuvalWaters — Mobile-First Jacksonville River, Creek, Tide & Angler GIS (v1.6.0)
+# DuvalWaters — Mobile-First Jacksonville River, Creek, Tide & Angler GIS (v1.7.0)
 
 Part of the **Duval Civic-Tech Suite** (`DuvalRadar` • `DuvalWaters` • `DuvalPulse`). Built mobile-first for `375px–430px` phones on the water (scaling to desktop split-screen at `>=1024px`), security-hardened with strict self-hosted `helmet` CSP, production-gated CORS, dual-layer `express-rate-limit` (composite key + IP ceiling) with unthrottled `/healthz` & `/api/health` probes, and powered 100% by zero-key public federal, state, and municipal APIs.
 
@@ -17,10 +17,10 @@ Part of the **Duval Civic-Tech Suite** (`DuvalRadar` • `DuvalWaters` • `Duva
   - Live USGS Site `02246500` St. Johns River reversing discharge + 24-hr sparkline.
   - 4-station NOAA Tide Lag switcher (`8720218` Mayport → `8720219` Dames Pt → `8720226` Main St → `8720357` Ortega).
 - **Offline-First 2026 FWC Fish Guide & Florida Permits:**
-  - PWA `manifest.json` + Service Worker (`public/sw.js`, `duvalwaters-offline-v1.6`) precaching `data/fish_guide_2026.json`, `data/permits_2026.json`, and `public/js/catch_log.js` for zero-signal creeks and offshore reefs (while never caching `/health`, `/healthz`, or `/api/health`).
-- **De-Boxed Dark Marine UI & Glare-Defeating Sunlight Mode:**
-  - Single-axis hairline dividers across Tides, Fish Guide, and Bait & Permits, `tabular-nums` telemetry, and translucent HUD pills in Dark Marine mode only.
-  - One-tap high-contrast Sunlight Mode toggle forces opaque `#FFFFFF` surfaces and swaps the zero-key Esri basemap from **Esri World Dark Gray Base + Reference** to **Esri World Street Map**.
+  - PWA `manifest.json` + Service Worker (`public/sw.js`, `duvalwaters-offline-v1.7`) precaching `data/fish_guide_2026.json`, `data/permits_2026.json`, and `public/js/catch_log.js` for zero-signal creeks and offshore reefs (while never caching `/health`, `/healthz`, or `/api/health`).
+- **Option A — Precision Chartplotter HUD & Glare-Defeating Sunlight Mode:**
+  - Compact ~21% fixed chrome (~79% visible map canvas on 375px), floating thumb-reach HUD pills (`Hull`, `Mayport Chop`, `+ Log`, `Layers`, `GPS`, `Duval`), single-axis hairline dividers across all views, and a strict `>=13px` outdoor legibility floor with bold `tabular-nums` telemetry.
+  - One-tap high-contrast Sunlight Mode toggle strips all blur, forces opaque `#FFFFFF` HUD surfaces, and swaps the zero-key Esri basemap from **Esri World Dark Gray Base + Reference** to **Esri World Street Map**.
 
 ## Project Layout
 - `server/` — `index.js`, `security.js`, `water_poller.js`, `marine_poller.js`, `fwc_poller.js`, `export_audit.js`
@@ -43,4 +43,4 @@ Open `http://localhost:3001` (health probes: `GET`/`HEAD` `/healthz` and `/api/h
 ```powershell
 npm run export-audit
 ```
-Creates `exports/DuvalWaters_Audit_Snapshot_v1.6.0_YYYYMMDD.zip` containing `server/`, `public/`, `data/`, `docs/`, `types/`, `package.json`, `package-lock.json`, `tsconfig.json`, `render.yaml`, `.gitignore`, `.env.example`, and `README.md` while strictly excluding `node_modules/`, `.env`, `.env.*` (except `.env.example`), `*.db*`, `*.sqlite*`, `*.key`, `*.pem`, `exports/`, `.git/`, and `_backups/`.
+Creates `exports/DuvalWaters_Audit_Snapshot_v1.7.0_YYYYMMDD.zip` containing `server/`, `public/`, `data/`, `docs/`, `types/`, `package.json`, `package-lock.json`, `tsconfig.json`, `render.yaml`, `.gitignore`, `.env.example`, and `README.md` while strictly excluding `node_modules/`, `.env`, `.env.*` (except `.env.example`), `*.db*`, `*.sqlite*`, `*.key`, `*.pem`, `exports/`, `.git/`, and `_backups/`.

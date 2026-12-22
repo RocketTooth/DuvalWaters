@@ -2,6 +2,14 @@
 
 All notable changes to the DuvalWaters Mobile-First Angler GIS application are documented here.
 
+## [1.7.0] — 2026-12-22
+### Option A — Precision Chartplotter HUD Redesign
+- **~21% Fixed Chrome / ~79% Visible Map Canvas (375px):** Tightened top header (`48px`), bottom nav (`54px`), and collapsed Map peek sheet (`64px`) with a single compact row + tap-to-expand toggle.
+- **Thumb-Reach Floating Map HUD:** Added compact floating Hull selector (`Kayak` / `Flats` / `Bay` / `Bank`), conditional Mayport Chop alert pill, and lower thumb-zone `+ Log`, `Layers`, `GPS`, and `Duval` HUD pills.
+- **Promoted Catch Log:** Promoted Offline IndexedDB Catch Log to its own top-level `Log` nav tab alongside a 1-tap `+ Log` floating Map HUD button (consolidating Bait, Permits, and Learn 101 cleanly under `Info`).
+- **De-Boxed CSS & Strict 13px Outdoor Legibility Floor:** Eliminated nested bordered cards across Map sheets, Tides, Catch Log, Fish Guide, and Info in favor of single-axis horizontal hairline dividers (`border-bottom`), removed all `<13px` micro-type rules (`0` rules below `13px`), and enforced bold `tabular-nums` telemetry.
+- **Dual-Mode Outdoor Glare Rules & SW v1.7:** Frosted translucent HUD pills in Dark Marine mode only; strictly opaque `#FFFFFF` high-contrast surfaces in Sunlight Mode and `prefers-reduced-transparency`; bumped SW cache to `duvalwaters-offline-v1.7`.
+
 ## [1.6.0] — 2026-12-22
 ### Go/No-Go by Hull, Mayport Chop Alert, Offline Catch Log, Clean-Water Fallback & De-Boxed UI
 - **Go/No-Go by Hull Toggle:** Added a 4-option segmented pill (`Kayak`, `Flats Skiff`, `Bay Boat`, `Bank/Pier`, persisted in `localStorage`) that recomputes the Launch Index badge and plain-English verdict client-side using hull-tuned NWS wind/gusts, Buoy 41117 swell/chop, and USGS river flow thresholds.

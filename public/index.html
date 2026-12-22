@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>DuvalWaters — Jacksonville River, Creek, Tide &amp; Angler GIS</title>
-  <meta name="description" content="Mobile-first Jacksonville &amp; Duval County river, creek, tide, St. Johns backflow, 48 boat ramps, 18 hotspots, 2026 FWC size limits &amp; Florida permits." />
+  <meta name="description" content="Mobile-first Jacksonville &amp; Duval County river, creek, tide, St. Johns backflow, 48 boat ramps, 18 hotspots, 2026 FWC size limits &amp; offline catch log." />
   <meta name="theme-color" content="#070D19" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/brand/duvalwaters-icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
   <meta property="og:title" content="DuvalWaters — Jacksonville Fishing, Tides &amp; St. Johns Backflow" />
-  <meta property="og:description" content="48 public ramps, 18 hotspots, live NOAA tides &amp; USGS backflow lag, marine advisories, offline 2026 FWC size limits &amp; permits." />
+  <meta property="og:description" content="Precision Chartplotter HUD: 48 public ramps, 18 hotspots, live NOAA tides &amp; USGS backflow lag, Go/No-Go by Hull, offline 2026 FWC limits &amp; catch log." />
   <meta property="og:image" content="/assets/brand/duvalwaters-logo.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,14 +24,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Sticky Mobile & Desktop Top Bar -->
+    <!-- Compact Single-Row Chartplotter Header (48px) -->
     <header class="app-header">
       <div class="brand">
-        <img src="/assets/brand/duvalwaters-logo.jpg" alt="DuvalWaters leaping redfish emblem" width="38" height="38" />
-        <div class="brand-text">
-          <h1>DUVAL<span>WATERS</span></h1>
-          <span class="brand-sub">904 River • Creek • Tide GIS</span>
-        </div>
+        <img src="/assets/brand/duvalwaters-logo.jpg" alt="DuvalWaters leaping redfish emblem" width="32" height="32" />
+        <h1>DUVAL<span>WATERS</span></h1>
       </div>
 
       <!-- Desktop Top Tabs (>=1024px) -->
@@ -39,39 +36,47 @@
         <button type="button" class="nav-tab active" data-tab="map">Map</button>
         <button type="button" class="nav-tab" data-tab="tides">Tides</button>
         <button type="button" class="nav-tab" data-tab="fish">Fish Guide</button>
-        <button type="button" class="nav-tab" data-tab="bait-permits">Bait &amp; Permits</button>
-        <button type="button" class="nav-tab" data-tab="edu">Learn 101</button>
+        <button type="button" class="nav-tab" data-tab="log">Catch Log</button>
+        <button type="button" class="nav-tab" data-tab="info">Bait &amp; 101</button>
       </nav>
 
       <div class="header-actions">
-        <span id="offline-pill" class="status-pill hidden" role="status" aria-live="polite">OFFLINE • 2026 GUIDES READY</span>
+        <span
+          id="offline-pill"
+          class="offline-dot hidden"
+          role="status"
+          aria-live="polite"
+          aria-label="Offline mode — 2026 guides and catch log ready"
+          title="Offline — 2026 guides &amp; catch log ready"
+        ></span>
         <button
           type="button"
           id="header-launch-index"
           class="launch-index-pill launch-loading"
-          title="Swell & Launch Index — tap for marine conditions and tide details"
+          title="Go/No-Go by Hull — tap for marine conditions and tide details"
           aria-live="polite"
         >
           <span class="launch-dot" aria-hidden="true"></span>
-          <span id="header-launch-text">Checking...</span>
+          <span id="header-launch-text">...</span>
         </button>
         <button
           type="button"
           id="sunlight-toggle"
           class="sunlight-btn"
           aria-pressed="false"
+          aria-label="Toggle high-contrast Sunlight Mode"
           title="Toggle high-contrast Sunlight Mode for glare on the water"
         >
           <span class="sun-icon" aria-hidden="true">☀</span>
-          <span class="sun-label">Sunlight</span>
+          <span class="sun-label">Sun</span>
         </button>
       </div>
     </header>
 
     <!-- Main Content Viewport -->
     <main class="app-main">
-      <!-- TAB 1: INTERACTIVE MAP -->
-      <section id="view-map" class="view active" aria-label="Interactive DuvalWaters Map">
+      <!-- TAB 1: PRECISION CHARTPLOTTER MAP -->
+      <section id="view-map" class="view active" aria-label="Interactive DuvalWaters Chartplotter Map">
         <div class="map-layout">
           <!-- Desktop Split-Screen Sidebar (>=1024px only) -->
           <aside class="desktop-sidebar" aria-label="Map Layers and Hotspots">
@@ -99,21 +104,53 @@
             </div>
           </aside>
 
-          <!-- Full-Bleed Map Canvas -->
+          <!-- Full-Bleed Chartplotter Canvas (~79% visible on 375px) -->
           <div class="map-stage">
             <div id="map" role="application" aria-label="Jacksonville fishing hotspots, ramps, reefs, and telemetry map"></div>
             <div id="map-status-toast" class="map-status-toast hidden" role="status" aria-live="polite"></div>
 
-            <!-- Mobile Floating Action Controls (hidden >=1024px) -->
-            <div class="map-floating-bar">
-              <button type="button" id="mobile-layers-btn" class="fab-pill" aria-expanded="false" aria-controls="mobile-layers-drawer">
+            <!-- Top-Right Floating Chartplotter Telemetry HUD (Hull + Mayport Chop Alert) -->
+            <div class="map-hud-top">
+              <div class="map-hull-hud">
+                <button
+                  type="button"
+                  id="map-hull-toggle"
+                  class="hud-pill"
+                  aria-expanded="false"
+                  aria-controls="map-hull-strip"
+                  title="Switch hull type for Go/No-Go Launch Index"
+                >
+                  <span id="map-hull-label">Bay</span>
+                  <span aria-hidden="true">▾</span>
+                </button>
+                <div id="map-hull-strip" class="map-hull-strip hidden" role="group" aria-label="Quick hull selector">
+                  <button type="button" class="hull-btn hud-hull-chip" data-hull="kayak" aria-pressed="false">Kayak</button>
+                  <button type="button" class="hull-btn hud-hull-chip" data-hull="skiff" aria-pressed="false">Flats</button>
+                  <button type="button" class="hull-btn hud-hull-chip active" data-hull="bay" aria-pressed="true">Bay</button>
+                  <button type="button" class="hull-btn hud-hull-chip" data-hull="bank" aria-pressed="false">Bank</button>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="map-chop-pill"
+                class="hud-pill hud-pill-danger hidden"
+                title="Stacking opposing wind-vs-tide chop at Mayport Inlet — tap for Tides detail"
+              >⚠ Mayport Chop</button>
+            </div>
+
+            <!-- Lower Thumb-Reach Floating HUD Bar (+ Log, Layers, GPS, Duval) -->
+            <div class="map-hud-thumb">
+              <button type="button" id="map-log-catch-btn" class="hud-pill hud-pill-accent" title="Log catch offline in 1 tap">
+                <span>+ Log</span>
+              </button>
+              <button type="button" id="mobile-layers-btn" class="hud-pill" aria-expanded="false" aria-controls="mobile-layers-drawer">
                 <span>Layers</span>
                 <span id="mobile-layer-count" class="fab-badge">4</span>
               </button>
-              <button type="button" id="locate-me-btn" class="fab-pill" title="Center map on my GPS location">
+              <button type="button" id="locate-me-btn" class="hud-pill" title="Center map on my GPS location">
                 <span>GPS</span>
               </button>
-              <button type="button" id="reset-view-btn" class="fab-pill" title="Reset view to Duval County">
+              <button type="button" id="reset-view-btn" class="hud-pill" title="Reset view to Duval County">
                 <span>Duval</span>
               </button>
             </div>
@@ -127,28 +164,30 @@
               <div id="mobile-layers-mount" class="layer-list"></div>
             </div>
 
-            <!-- Mobile Swipeable Bottom Sheet (peek / half / full) -->
+            <!-- Collapsed 64px Peek Bottom Sheet (peek / half / full) -->
             <section
               id="map-sheet"
               class="bottom-sheet state-peek"
               aria-label="Hotspot details and directory"
             >
-              <div id="sheet-handle-zone" class="sheet-handle-zone" role="button" tabindex="0" aria-label="Drag or tap to resize hotspot sheet">
+              <div id="sheet-handle-zone" class="sheet-handle-zone" role="button" tabindex="0" aria-label="Drag or tap to expand hotspot details">
                 <div class="sheet-grabber"></div>
                 <div class="sheet-peek-bar">
                   <div class="sheet-peek-title">
-                    <span id="sheet-kicker" class="sheet-kicker">HOTSPOT CARD</span>
+                    <span id="sheet-kicker" class="sr-only">HOTSPOT CARD</span>
                     <strong id="sheet-title">Mayport Jetties (St. Johns Inlet)</strong>
                   </div>
-                  <div class="sheet-snap-controls">
-                    <button type="button" class="snap-btn active" data-snap="peek" aria-label="Peek sheet">Peek</button>
-                    <button type="button" class="snap-btn" data-snap="half" aria-label="Half sheet">Half</button>
-                    <button type="button" class="snap-btn" data-snap="full" aria-label="Full sheet">Full</button>
-                  </div>
+                  <button type="button" id="sheet-expand-btn" class="sheet-expand-btn" aria-label="Expand or collapse spot details">Details ▴</button>
                 </div>
               </div>
 
               <div class="sheet-body">
+                <div class="sheet-snap-controls">
+                  <button type="button" class="snap-btn active" data-snap="peek" aria-label="Peek sheet">Peek</button>
+                  <button type="button" class="snap-btn" data-snap="half" aria-label="Half sheet">Half</button>
+                  <button type="button" class="snap-btn" data-snap="full" aria-label="Full sheet">Full</button>
+                </div>
+
                 <div id="sheet-card-content" class="sheet-card-content"></div>
 
                 <div class="sheet-directory">
@@ -175,13 +214,13 @@
         <div class="content-wrap">
           <div class="section-head">
             <h2>Live Tides &amp; Marine Conditions</h2>
-            <p class="sub">NWS Marine Zone AMZ452, NOAA Mayport (8720218), NDBC Buoy 41117 &amp; USGS 02246500 reversing river telemetry.</p>
+            <p class="sub">NWS AMZ452, NOAA Mayport (8720218), NDBC Buoy 41117 &amp; USGS 02246500 reversing river telemetry.</p>
           </div>
 
-          <!-- Live Marine Conditions Strip -->
-          <section class="marine-strip" aria-label="Live Marine Conditions Strip">
-            <div class="marine-strip-header">
-              <span class="pill pill-teal">LIVE MARINE CONDITIONS STRIP</span>
+          <!-- Live Marine Conditions Section (De-Boxed Hairline Layout) -->
+          <section class="editorial-section" aria-label="Live Marine Conditions Strip">
+            <div class="section-meta-bar">
+              <span class="pill pill-teal">MARINE CONDITIONS</span>
               <span id="marine-updated" class="mono-muted">Updating...</span>
             </div>
 
@@ -233,31 +272,31 @@
             </div>
           </section>
 
-          <!-- Best 3-Hour Bite Window Today Card -->
-          <article id="bite-window-card" class="card bite-window-card" aria-live="polite">
-            <div class="card-top-row">
-              <span class="pill pill-amber">BEST 3-HOUR BITE WINDOW TODAY</span>
+          <!-- Best 3-Hour Bite Window Today -->
+          <article id="bite-window-card" class="editorial-section bite-window-section" aria-live="polite">
+            <div class="section-meta-bar">
+              <span class="pill pill-amber">BEST 3-HOUR BITE WINDOW</span>
               <span id="bite-window-status" class="mono-badge">CALCULATING</span>
             </div>
             <h3 id="bite-window-time" class="bite-window-time">Computing peak tidal current window...</h3>
-            <p id="bite-window-summary">Combining NOAA Mayport high/low tides, USGS St. Johns backflow, water temp, barometer &amp; Buoy 41117 swell.</p>
+            <p id="bite-window-summary" class="body-copy">Combining NOAA Mayport high/low tides, USGS St. Johns backflow, water temp, barometer &amp; Buoy 41117 swell.</p>
             <div id="bite-window-tactic" class="spot-tip">Waiting for live NOAA &amp; marine conditions telemetry...</div>
           </article>
 
           <!-- USGS Backflow + Tide Lag Chain -->
-          <div class="card-grid two-col">
-            <article class="card">
-              <div class="card-top-row">
-                <span class="pill pill-red">USGS 02246500 • MAIN ST BRIDGE</span>
+          <div class="editorial-two-col">
+            <article class="editorial-section">
+              <div class="section-meta-bar">
+                <span class="pill pill-red">USGS 02246500 • MAIN ST</span>
                 <span id="backflow-badge" class="mono-badge">LIVE</span>
               </div>
               <h3>St. Johns River Reversing Backflow</h3>
               <p id="live-flow-status" class="flow-readout">Loading live USGS discharge...</p>
               <div id="flow-sparkline" class="sparkline-box" aria-label="Recent St. Johns discharge trend"></div>
-              <p class="muted-copy">Negative cfs = incoming Atlantic tide pushing the river backward inland. Positive cfs = outgoing tide draining north toward Mayport Inlet.</p>
+              <p class="muted-copy">Negative cfs = incoming Atlantic tide pushing inland. Positive cfs = outgoing tide draining north to Mayport Inlet.</p>
             </article>
 
-            <article class="card">
+            <article class="editorial-section">
               <span class="pill pill-amber">NOAA TIDE LAG CHAIN</span>
               <h3>Chase the Same Tide Upriver</h3>
               <ul class="lag-list">
@@ -271,7 +310,7 @@
           </div>
 
           <!-- NOAA Station Switcher + High/Low Predictions -->
-          <article class="card">
+          <article class="editorial-section">
             <div class="tide-header-row">
               <div>
                 <h3>NOAA High / Low Predictions (MLLW)</h3>
@@ -294,80 +333,85 @@
         <div class="content-wrap">
           <div class="section-head">
             <div class="head-badge-row">
-              <h2>2026 NE Florida Fish &amp; Size Guide</h2>
-              <span class="pill pill-teal">OFFLINE CACHED</span>
+              <h2>2026 FWC Fish &amp; Size Guide</h2>
+              <span class="pill pill-teal">OFFLINE READY</span>
             </div>
-            <p class="sub">FWC Atlantic / NE Region recreational limits plus your 100% offline local Catch Log. Always verify <a href="https://myfwc.com/fishing/saltwater/recreational/" target="_blank" rel="noopener noreferrer">MyFWC.com</a> before harvesting.</p>
+            <p class="sub">NE Florida recreational slot &amp; bag limits cached on-device. Always verify <a href="https://myfwc.com/fishing/saltwater/recreational/" target="_blank" rel="noopener noreferrer">MyFWC.com</a> before harvesting.</p>
           </div>
 
-          <div class="segmented-bar" role="tablist" aria-label="Fish guide or offline catch log">
-            <button type="button" class="seg-btn active" data-subtab="fish-guide" role="tab" aria-selected="true">2026 FWC Guide</button>
-            <button type="button" class="seg-btn" data-subtab="catch-log" role="tab" aria-selected="false">My Catch Log (<span id="catch-log-tab-count">0</span>)</button>
+          <div class="filter-bar">
+            <input
+              type="search"
+              id="fish-search"
+              class="search-input"
+              placeholder="Search Redfish, Trout, Flounder, bait..."
+              aria-label="Filter fish species"
+            />
+            <span id="fish-count" class="mono-badge">0 species</span>
           </div>
 
-          <div id="subpanel-fish-guide" class="subpanel active">
-            <div class="filter-bar">
-              <input
-                type="search"
-                id="fish-search"
-                class="search-input"
-                placeholder="Search Redfish, Trout, Flounder, bait..."
-                aria-label="Filter fish species"
-              />
-              <span id="fish-count" class="mono-badge">0 species</span>
-            </div>
-
-            <!-- Mobile Card Stack (<1024px) & Desktop Table (>=1024px) -->
-            <div id="fish-cards" class="fish-card-grid"></div>
-            <div class="table-wrap desktop-only-table">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Species</th>
-                    <th>Size / Slot</th>
-                    <th>Daily Bag</th>
-                    <th>Season</th>
-                    <th>Best Local Bait</th>
-                    <th>FWC Rule</th>
-                  </tr>
-                </thead>
-                <tbody id="fish-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div id="subpanel-catch-log" class="subpanel">
-            <div class="catch-toolbar">
-              <button type="button" id="open-catch-log-btn" class="btn-primary">+ Log Catch</button>
-              <button type="button" id="export-catches-json-btn" class="btn-secondary">Export JSON</button>
-              <button type="button" id="export-catches-csv-btn" class="btn-secondary">Export CSV</button>
-            </div>
-            <p class="muted-copy catch-privacy-note">Stored locally on this device in IndexedDB — works with zero cell signal, zero login, and auto-stamps hull, tide phase, NWS wind, barometer &amp; USGS flow.</p>
-            <div id="catch-log-list" class="catch-log-list"></div>
+          <!-- Mobile Hairline List (<1024px) & Desktop Table (>=1024px) -->
+          <div id="fish-cards" class="editorial-list"></div>
+          <div class="table-wrap desktop-only-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Species</th>
+                  <th>Size / Slot</th>
+                  <th>Daily Bag</th>
+                  <th>Season</th>
+                  <th>Best Local Bait</th>
+                  <th>FWC Rule</th>
+                </tr>
+              </thead>
+              <tbody id="fish-tbody"></tbody>
+            </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: BAIT SHOPS & 2026 FLORIDA PERMITS -->
-      <section id="view-bait-permits" class="view" aria-label="Bait Shops and 2026 Florida Fishing Permits">
+      <!-- TAB 4: PROMOTED OFFLINE CATCH LOG (INDEXEDDB ONLY) -->
+      <section id="view-log" class="view" aria-label="Offline Catch Log">
         <div class="content-wrap">
           <div class="section-head">
             <div class="head-badge-row">
-              <h2>Bait, Tackle &amp; 2026 Permits</h2>
-              <span class="pill pill-teal">PERMITS OFFLINE READY</span>
+              <h2>Offline Catch Log</h2>
+              <span class="pill pill-teal"><span id="catch-log-tab-count">0</span> LOGGED</span>
             </div>
-            <p class="sub">9 verified local Jacksonville bait shops plus official 2026 Florida licensing fees via <a href="https://gooutdoorsflorida.com/" target="_blank" rel="noopener noreferrer">GoOutdoorsFlorida.com</a>.</p>
+            <p class="sub">Saved locally in IndexedDB with zero login. Auto-stamps hull, tide phase, NWS wind, barometer &amp; USGS flow.</p>
           </div>
 
-          <!-- Segmented Sub-Tab Control -->
-          <div class="segmented-bar" role="tablist" aria-label="Bait shops or permits">
-            <button type="button" class="seg-btn active" data-subtab="bait" role="tab" aria-selected="true">Local Bait Shops (9)</button>
-            <button type="button" class="seg-btn" data-subtab="permits" role="tab" aria-selected="false">2026 Permits &amp; Licenses</button>
+          <div class="catch-toolbar">
+            <button type="button" id="open-catch-log-btn" class="btn-primary">+ Log Catch</button>
+            <button type="button" id="export-catches-json-btn" class="btn-secondary">Export JSON</button>
+            <button type="button" id="export-catches-csv-btn" class="btn-secondary">Export CSV</button>
+          </div>
+
+          <div id="catch-log-list" class="catch-log-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: BAIT SHOPS, 2026 PERMITS & LEARN 101 -->
+      <section id="view-info" class="view" aria-label="Bait Shops, 2026 Permits, and Learn 101">
+        <div class="content-wrap">
+          <div class="section-head">
+            <div class="head-badge-row">
+              <h2>Bait, Permits &amp; 904 Playbook</h2>
+              <span class="pill pill-teal">OFFLINE READY</span>
+            </div>
+            <p class="sub">9 local Jacksonville bait shops, official 2026 Florida licensing via <a href="https://gooutdoorsflorida.com/" target="_blank" rel="noopener noreferrer">GoOutdoorsFlorida.com</a>, and St. Johns tide tactics.</p>
+          </div>
+
+          <!-- 3-Option Segmented Sub-Tab Control -->
+          <div class="segmented-bar segmented-3" role="tablist" aria-label="Bait shops, permits, or learn 101">
+            <button type="button" class="seg-btn active" data-subtab="bait" role="tab" aria-selected="true">Bait (9)</button>
+            <button type="button" class="seg-btn" data-subtab="permits" role="tab" aria-selected="false">Permits</button>
+            <button type="button" class="seg-btn" data-subtab="edu" role="tab" aria-selected="false">Learn 101</button>
           </div>
 
           <div id="subpanel-bait" class="subpanel active">
-            <div id="bait-grid" class="card-grid"></div>
-            <article class="card section-gap-top">
+            <div id="bait-grid" class="editorial-list"></div>
+            <article class="editorial-section section-gap-top">
               <h3>Live 904 Angler Reports &amp; Official Feeds</h3>
               <ul class="link-list">
                 <li><a href="https://www.reddit.com/r/jacksonville/" target="_blank" rel="noopener noreferrer">r/jacksonville</a> — Local pier, creek &amp; kayak reports from Duval anglers</li>
@@ -381,64 +425,56 @@
           </div>
 
           <div id="subpanel-permits" class="subpanel">
-            <div class="card callout-card section-gap-bottom">
+            <div class="callout-strip section-gap-bottom">
               <span class="pill pill-amber">5-MINUTE DIGITAL LICENSE</span>
               <h3>FL Resident Shoreline Saltwater License is $0.00 (FREE)</h3>
-              <p>Register online at <a href="https://gooutdoorsflorida.com/" target="_blank" rel="noopener noreferrer">GoOutdoorsFlorida.com</a> or in the free <strong>Fish|Hunt FL</strong> app before casting from shore, beaches, or bridges.</p>
+              <p class="body-copy">Register online at <a href="https://gooutdoorsflorida.com/" target="_blank" rel="noopener noreferrer">GoOutdoorsFlorida.com</a> or in the free <strong>Fish|Hunt FL</strong> app before casting from shore, beaches, or bridges.</p>
             </div>
-            <div id="permits-grid" class="card-grid"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 5: LEARN 101 (ST. JOHNS TIDES & BACKFLOW PLAYBOOK) -->
-      <section id="view-edu" class="view" aria-label="St. Johns Tides and Backflow 101">
-        <div class="content-wrap">
-          <div class="section-head">
-            <h2>St. Johns Tides &amp; Backflow 101</h2>
-            <p class="sub">On-the-water local playbook for Jacksonville creeks, inlets, brackish rivers, and zero-key public GIS datasets.</p>
+            <div id="permits-grid" class="editorial-list"></div>
           </div>
 
-          <div class="card-grid">
-            <article class="card">
-              <span class="pill pill-teal">HYDROLOGY 101</span>
-              <h3>1. Why the St. Johns Flows Backward Twice Daily</h3>
-              <p>The St. Johns River is one of the flattest major rivers in North America (dropping roughly 1 inch per mile). Twice every day, the incoming Atlantic tide at Mayport overpowers gravity and pushes saltwater miles upriver past Downtown, Trout River, and Ortega.</p>
-            </article>
+          <div id="subpanel-edu" class="subpanel">
+            <div class="editorial-list">
+              <article class="editorial-section">
+                <span class="pill pill-teal">HYDROLOGY 101</span>
+                <h3>1. Why the St. Johns Flows Backward Twice Daily</h3>
+                <p class="body-copy">The St. Johns River drops roughly 1 inch per mile. Twice every day, the incoming Atlantic tide at Mayport overpowers gravity and pushes saltwater miles upriver past Downtown, Trout River, and Ortega.</p>
+              </article>
 
-            <article class="card">
-              <span class="pill pill-amber">BITE TRIGGERS</span>
-              <h3>2. How Backflow &amp; Tides Trigger the Bite</h3>
-              <ul class="bullet-list">
-                <li><strong>Outgoing (Falling) Tide:</strong> Drains shrimp &amp; mud minnows out of flooded Spartina marsh grass in Sisters, Clapboard &amp; Dutton Island creeks—Redfish, Flounder &amp; Trout ambush right at creek mouths.</li>
-                <li><strong>Incoming (Backflow) Tide:</strong> Pushes cooler, cleaner ocean water into Mayport &amp; Fort George inlets and floods oyster bars—prime for tailing Reds &amp; surf Whiting/Pompano.</li>
-                <li><strong>Slack Tide:</strong> When current pauses between tide changes, move to bridge pilings or docks for Sheepshead &amp; Black Drum.</li>
-              </ul>
-            </article>
+              <article class="editorial-section">
+                <span class="pill pill-amber">BITE TRIGGERS</span>
+                <h3>2. How Backflow &amp; Tides Trigger the Bite</h3>
+                <ul class="bullet-list">
+                  <li><strong>Outgoing (Falling) Tide:</strong> Drains shrimp &amp; mud minnows out of flooded Spartina marsh grass in Sisters, Clapboard &amp; Dutton Island creeks—Redfish, Flounder &amp; Trout ambush right at creek mouths.</li>
+                  <li><strong>Incoming (Backflow) Tide:</strong> Pushes cooler, cleaner ocean water into Mayport &amp; Fort George inlets and floods oyster bars—prime for tailing Reds &amp; surf Whiting/Pompano.</li>
+                  <li><strong>Slack Tide:</strong> When current pauses between tide changes, move to bridge pilings or docks for Sheepshead &amp; Black Drum.</li>
+                </ul>
+              </article>
 
-            <article class="card">
-              <span class="pill pill-teal">BEGINNER TACKLE</span>
-              <h3>3. 4-Rig Jacksonville Tackle Cheat Sheet</h3>
-              <ul class="bullet-list">
-                <li><strong>Popping Cork + Live Shrimp:</strong> #1 rig for Trout &amp; Redfish along grass edges (2–4 ft water).</li>
-                <li><strong>1/8–1/4 oz Jighead + 3&quot; Paddle Tail:</strong> Best all-around artificial for creeks &amp; oyster bars.</li>
-                <li><strong>Carolina Rig + Mud Minnow:</strong> Unbeatable on the bottom for Flounder &amp; Redfish at creek drops.</li>
-                <li><strong>Knocker Rig + Fiddler Crab:</strong> Drop tight against bridge pilings &amp; jetties for Sheepshead &amp; Black Drum.</li>
-              </ul>
-            </article>
+              <article class="editorial-section">
+                <span class="pill pill-teal">BEGINNER TACKLE</span>
+                <h3>3. 4-Rig Jacksonville Tackle Cheat Sheet</h3>
+                <ul class="bullet-list">
+                  <li><strong>Popping Cork + Live Shrimp:</strong> #1 rig for Trout &amp; Redfish along grass edges (2–4 ft water).</li>
+                  <li><strong>1/8–1/4 oz Jighead + 3&quot; Paddle Tail:</strong> Best all-around artificial for creeks &amp; oyster bars.</li>
+                  <li><strong>Carolina Rig + Mud Minnow:</strong> Unbeatable on the bottom for Flounder &amp; Redfish at creek drops.</li>
+                  <li><strong>Knocker Rig + Fiddler Crab:</strong> Drop tight against bridge pilings &amp; jetties for Sheepshead &amp; Black Drum.</li>
+                </ul>
+              </article>
 
-            <article class="card">
-              <span class="pill pill-amber">SALINITY &amp; RAIN</span>
-              <h3>4. Reading Rain, Salinity &amp; Safe Zones</h3>
-              <p>Heavy summer storms flush dark tannin freshwater downriver, pushing Trout and Redfish closer to Mayport, Sisters Creek, and the ICW. During dry winter/spring spells, higher-salinity saltwater creeps past Ortega and Julington Creek. Always toggle the <strong>Manatee/Speed Zones</strong> and <strong>FDEP Algal Bloom</strong> map layers before launching.</p>
+              <article class="editorial-section">
+                <span class="pill pill-amber">SALINITY &amp; RAIN</span>
+                <h3>4. Reading Rain, Salinity &amp; Safe Zones</h3>
+                <p class="body-copy">Heavy summer storms flush dark tannin freshwater downriver, pushing Trout and Redfish closer to Mayport, Sisters Creek, and the ICW. Always toggle the <strong>Manatee/Speed Zones</strong>, <strong>FWC Red Tide</strong>, and <strong>FDEP Algal Bloom</strong> map layers before launching.</p>
+              </article>
+            </div>
+
+            <article class="editorial-section section-gap-top">
+              <span class="pill pill-teal">ZERO-KEY PUBLIC GIS FEEDS</span>
+              <h3>Live Federal &amp; Florida Data Sources Built Into DuvalWaters</h3>
+              <div id="bonus-datasets-list" class="dataset-list"></div>
             </article>
           </div>
-
-          <article class="card section-gap-top">
-            <span class="pill pill-teal">ZERO-KEY PUBLIC GIS FEEDS</span>
-            <h3>Live Federal &amp; Florida Data Sources Built Into DuvalWaters</h3>
-            <div id="bonus-datasets-list" class="dataset-list"></div>
-          </article>
         </div>
       </section>
     </main>
@@ -521,7 +557,7 @@
       </form>
     </section>
 
-    <!-- Sticky 5-Tab Mobile Bottom Nav Bar (<1024px) -->
+    <!-- Compact 5-Tab Mobile Bottom Nav Bar (54px, strict 13px labels) -->
     <nav class="bottom-nav" aria-label="Mobile navigation">
       <button type="button" class="bottom-nav-btn active" data-tab="map" aria-label="Map">
         <span class="nav-ico" aria-hidden="true">🗺</span>
@@ -533,15 +569,15 @@
       </button>
       <button type="button" class="bottom-nav-btn" data-tab="fish" aria-label="Fish Guide">
         <span class="nav-ico" aria-hidden="true">🐟</span>
-        <span class="nav-lbl">Fish Guide</span>
+        <span class="nav-lbl">Fish</span>
       </button>
-      <button type="button" class="bottom-nav-btn" data-tab="bait-permits" aria-label="Bait and Permits">
-        <span class="nav-ico" aria-hidden="true">🪪</span>
-        <span class="nav-lbl">Bait &amp; Permits</span>
+      <button type="button" class="bottom-nav-btn" data-tab="log" aria-label="Catch Log">
+        <span class="nav-ico" aria-hidden="true">🪝</span>
+        <span class="nav-lbl">Log</span>
       </button>
-      <button type="button" class="bottom-nav-btn" data-tab="edu" aria-label="Learn 101">
+      <button type="button" class="bottom-nav-btn" data-tab="info" aria-label="Bait, Permits and Learn 101">
         <span class="nav-ico" aria-hidden="true">🧭</span>
-        <span class="nav-lbl">Learn 101</span>
+        <span class="nav-lbl">Info</span>
       </button>
     </nav>
   </div>
