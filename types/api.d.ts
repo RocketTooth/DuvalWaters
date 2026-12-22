@@ -18,6 +18,7 @@ export type RateLimitCompositeKey = `${RateLimitKeyPrefix}:${string}`;
 export interface SecurityMiddlewareOptions {
   port: number;
   rateLimitStore?: unknown;
+  ipRateLimitStore?: unknown;
 }
 
 export interface RetryBackoffOptions {

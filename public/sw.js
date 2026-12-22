@@ -52,6 +52,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never intercept or cache health probes (/health, /healthz, /api/health)
+  if (
+    url.pathname === '/health' ||
+    url.pathname === '/healthz' ||
+    url.pathname === '/api/health'
+  ) {
+    return;
+  }
+
   // Cache-first with background revalidation for offline-critical 2026 regulations
   const isOfflineCritical =
     url.pathname === '/data/fish_guide_2026.json' ||

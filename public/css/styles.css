@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DuvalWaters v1.3 — Mobile-First On-The-Water Design System
+   DuvalWaters v1.5.0 — Mobile-First De-Boxed On-The-Water Design System
    375px–430px phone screens first -> Desktop split-screen at >=1024px
    ========================================================================== */
 
@@ -7,9 +7,12 @@
   --bg: #070D19;
   --surface: rgba(11, 20, 38, 0.96);
   --surface-solid: #0B1426;
+  --hud-bg: rgba(11, 20, 38, 0.78);
+  --hud-blur: blur(12px) saturate(140%);
   --card: #111C33;
   --card-elev: #162442;
   --border: rgba(148, 163, 184, 0.22);
+  --hairline: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(0, 212, 180, 0.45);
   --teal: #00D4B4;
   --teal-soft: rgba(0, 212, 180, 0.16);
@@ -31,14 +34,17 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* High-Contrast Glare-Defeating Sunlight Mode */
+/* High-Contrast Glare-Defeating Sunlight Mode (strictly opaque surfaces) */
 html[data-theme="sunlight"] {
   --bg: #F1F5F9;
   --surface: #FFFFFF;
   --surface-solid: #FFFFFF;
+  --hud-bg: #FFFFFF;
+  --hud-blur: none;
   --card: #FFFFFF;
   --card-elev: #E2E8F0;
   --border: #94A3B8;
+  --hairline: #CBD5E1;
   --border-strong: #0F766E;
   --teal: #0F766E;
   --teal-soft: #CCFBF1;
@@ -135,7 +141,7 @@ body {
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -159,15 +165,18 @@ body {
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 11px;
   border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: var(--card);
+  border: 1px solid var(--hairline);
+  background: var(--hud-bg);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
   color: var(--text);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
-  letter-spacing: 0.25px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.2px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -215,10 +224,12 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface-solid);
-  border: 1.5px solid var(--border);
+  padding: 10px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
   margin-bottom: 10px;
 }
 
@@ -229,8 +240,9 @@ body {
   border-radius: 999px;
   border: 1.5px solid var(--border);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -244,21 +256,24 @@ body {
 
 .bite-window-card {
   margin-bottom: 14px;
-  border-color: var(--amber);
+  border-left: 3px solid var(--amber);
 }
 
 .bite-window-time {
   font-family: 'JetBrains Mono', monospace;
   font-size: 19px;
+  font-variant-numeric: tabular-nums;
   color: var(--teal);
   margin: 8px 0 6px;
 }
 
-@media (max-width: 410px) {
+@media (max-width: 430px) {
   .brand-sub {
     display: none;
   }
+}
 
+@media (max-width: 410px) {
   .sunlight-btn .sun-label {
     display: none;
   }
@@ -385,8 +400,10 @@ html[data-theme="sunlight"] #map {
   min-height: 44px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1.5px solid var(--border);
-  background: var(--surface);
+  border: 1px solid var(--hairline);
+  background: var(--hud-bg);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
   color: var(--text);
   font-size: 13px;
   font-weight: 700;
@@ -407,6 +424,7 @@ html[data-theme="sunlight"] #map {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 html[data-theme="sunlight"] .fab-badge {
@@ -424,8 +442,10 @@ html[data-theme="sunlight"] .fab-badge {
   max-height: calc(100% - 190px);
   overflow-y: auto;
   z-index: 750;
-  background: var(--surface-solid);
-  border: 1.5px solid var(--border-strong);
+  background: var(--hud-bg);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 14px;
   box-shadow: var(--shadow);
@@ -510,6 +530,7 @@ html[data-theme="sunlight"] .fab-badge {
 .layer-count {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -819,6 +840,14 @@ a {
   border-color: var(--amber);
 }
 
+.section-gap-top {
+  margin-top: 16px;
+}
+
+.section-gap-bottom {
+  margin-bottom: 14px;
+}
+
 .pill {
   display: inline-flex;
   align-items: center;
@@ -849,12 +878,14 @@ a {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--amber);
 }
 
 .mono-muted {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -882,13 +913,14 @@ a {
   outline-offset: 1px;
 }
 
-/* ---------- Marine Conditions Strip (Tides Tab) ---------- */
+/* ---------- Marine Conditions Strip (Tides Tab — De-Boxed Hairline Layout) ---------- */
 .marine-strip {
-  background: var(--card);
-  border: 1.5px solid var(--border-strong);
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 14px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  padding: 4px 0 16px;
+  margin-bottom: 16px;
 }
 
 .marine-strip-header {
@@ -902,37 +934,39 @@ a {
 
 .advisory-banner {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 13px;
   line-height: 1.45;
   margin-bottom: 12px;
-  border: 1.5px solid var(--border);
+  border: none;
+  border-left: 3px solid var(--border);
   background: var(--surface-solid);
 }
 
 .advisory-banner.advisory-warn {
   background: var(--amber-soft);
-  border-color: var(--amber);
+  border-left-color: var(--amber);
   color: var(--text);
 }
 
 .advisory-banner.advisory-clear {
   background: var(--teal-soft);
-  border-color: var(--teal);
+  border-left-color: var(--teal);
   color: var(--text);
 }
 
 .marine-metrics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 4px 14px;
 }
 
 .metric-tile {
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 11px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  padding: 10px 2px 6px;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -947,11 +981,13 @@ a {
 .metric-value {
   font-family: 'JetBrains Mono', monospace;
   font-size: 18px;
+  font-variant-numeric: tabular-nums;
   color: var(--teal);
 }
 
 .metric-sub {
-  font-size: 11px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -968,6 +1004,7 @@ a {
   font-family: 'JetBrains Mono', monospace;
   font-size: 14px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--amber);
   margin: 8px 0;
 }
@@ -976,10 +1013,12 @@ a {
   width: 100%;
   min-height: 54px;
   margin: 8px 0;
-  padding: 6px;
-  border-radius: 10px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
+  padding: 8px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .lag-list,
@@ -1030,7 +1069,7 @@ html[data-theme="sunlight"] .chip-btn.active {
 .tides-table-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
 
 .tide-row {
@@ -1038,11 +1077,17 @@ html[data-theme="sunlight"] .chip-btn.active {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
+  padding: 10px 4px;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
   font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tide-row:last-child {
+  border-bottom: none;
 }
 
 .tide-type-h {
@@ -1053,6 +1098,30 @@ html[data-theme="sunlight"] .chip-btn.active {
 .tide-type-l {
   color: var(--amber);
   font-weight: 700;
+}
+
+/* De-boxed editorial sections across Tides, Fish Guide, and Bait & Permits */
+#view-tides .card,
+#view-fish .card,
+#view-bait-permits .card {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  padding: 14px 2px;
+}
+
+#view-tides .bite-window-card {
+  border-left: 3px solid var(--amber);
+  padding-left: 12px;
+}
+
+#view-bait-permits .callout-card {
+  background: var(--amber-soft);
+  border: none;
+  border-left: 3px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px 14px;
 }
 
 /* ---------- Fish Guide (Mobile Cards + Desktop Table) ---------- */
@@ -1066,21 +1135,22 @@ html[data-theme="sunlight"] .chip-btn.active {
 .fish-card-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 4px 16px;
 }
 
 .fish-card-specs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 4px 12px;
   margin: 10px 0;
 }
 
 .spec-box {
-  background: var(--surface-solid);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
+  padding: 8px 2px 4px;
 }
 
 .spec-label {
@@ -1095,6 +1165,7 @@ html[data-theme="sunlight"] .chip-btn.active {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12.5px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--amber);
 }
 
@@ -1105,17 +1176,19 @@ html[data-theme="sunlight"] .chip-btn.active {
 table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0;
   overflow: hidden;
   font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 th,
 td {
   padding: 12px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--hairline);
   text-align: left;
   vertical-align: top;
 }
@@ -1266,13 +1339,53 @@ html[data-theme="sunlight"] .seg-btn.active {
   z-index: 760;
   padding: 10px 14px;
   border-radius: 12px;
-  background: var(--surface-solid);
+  background: var(--hud-bg);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
   color: var(--text);
   border: 1.5px solid var(--amber);
   box-shadow: var(--shadow);
   font-size: 13px;
   font-weight: 600;
   text-align: center;
+}
+
+/* Force strictly opaque #FFFFFF HUD surfaces in Sunlight Mode and Reduced Transparency */
+html[data-theme="sunlight"] .fab-pill,
+html[data-theme="sunlight"] .launch-index-pill:not(.launch-go):not(.launch-caution):not(.launch-inshore),
+html[data-theme="sunlight"] .layers-drawer,
+html[data-theme="sunlight"] .map-status-toast {
+  background: #FFFFFF;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --hud-bg: var(--surface-solid);
+    --hud-blur: none;
+  }
+
+  html[data-theme="sunlight"] {
+    --hud-bg: #FFFFFF;
+    --hud-blur: none;
+  }
+
+  .fab-pill,
+  .launch-index-pill,
+  .layers-drawer,
+  .map-status-toast {
+    background: var(--hud-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  html[data-theme="sunlight"] .fab-pill,
+  html[data-theme="sunlight"] .launch-index-pill,
+  html[data-theme="sunlight"] .layers-drawer,
+  html[data-theme="sunlight"] .map-status-toast {
+    background: #FFFFFF;
+  }
 }
 
 .map-offline-fallback {
